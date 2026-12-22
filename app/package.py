@@ -24,6 +24,10 @@ def make_icon(header):
     """112x112 BGRA drawn by host/icon.c with the app's own artwork."""
     art = (here / 'icon.bgra').read_bytes()
     assert len(art) == 112 * 112 * 4
+    for y in range(112):        # the Home screen shades a disc when pressed: anything solid outside it would stick out
+        for x in range(112):
+            if ((x - 55.5) / 46) ** 2 + ((y - 50.5) / 46.5) ** 2 > 1 and art[(y * 112 + x) * 4 + 3] > 140:
+                sys.exit(f'icon.bgra is solid at {x},{y}, outside the round icon')
     return bytes(header) + art
 
 

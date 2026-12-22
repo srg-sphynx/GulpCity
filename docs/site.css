@@ -35,13 +35,14 @@ h1 { font-size: clamp(1.7rem, 3.8vw, 2.7rem); margin-bottom: .8rem; } .pitch p {
 .playing .hud { display: none; }
 .pause { position: absolute; right: var(--pad); bottom: 1rem; border: 0; border-radius: 12px; padding: .55rem .9rem; font: 800 .88rem/1.2 inherit; font-family: inherit; background: var(--night); color: #fff; cursor: pointer; }
 
-.cities { color: #fff; background: var(--c, #3d7a35); transition: background .5s; } .cities[data-city="1"] { --c: #0d6d8f; } .cities[data-city="2"] { --c: #45608f; } .cities[data-city="3"] { --c: #3a1666; }
+.cities { color: #fff; background: var(--c, #3d7a35); transition: background .5s; } .cities[data-city="1"] { --c: #0d6d8f; } .cities[data-city="2"] { --c: #45608f; } .cities[data-city="3"] { --c: #3a1666; } .cities[data-city="4"] { --c: #8a4a1c; } .cities[data-city="5"] { --c: #a02c68; } .cities[data-city="6"] { --c: #3b4460; }
 .split { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(2rem, 6vw, 5rem); align-items: center; }
 .tabs { display: grid; gap: .55rem; max-width: 22rem; margin-bottom: 1.3rem; }
 .tabs button { font: inherit; font-weight: 900; font-size: 1.2rem; text-align: left; color: #fff; background: rgb(0 0 0 / .25); border: 0; border-radius: 16px; padding: .8rem 1.2rem; cursor: pointer; } .tabs button:hover { background: rgb(0 0 0 / .4); } .tabs button[aria-selected=true] { background: var(--sun); color: var(--ink); }
 #city-text { font-size: 1.15rem; min-height: 3.4em; }
 .pair { display: flex; align-items: flex-start; } .pair .nano { --w: clamp(150px, 20vw, 235px); } .pair .nano + .nano { margin: 3.2rem 0 0 -1.4rem; }
 
+.twin { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.6rem; margin: 0 0 2.4rem; } .twin h3 { margin: 0 0 .3rem; } .twin p { margin: 0; }
 .modes { display: grid; gap: 0; margin: 0 0 2rem; } .modes div { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding: 1.05rem 0; border-top: 3px solid var(--edge); align-items: baseline; } .modes div:last-child { border-bottom: 3px solid var(--edge); }
 .modes dt { font-size: 1.5rem; font-weight: 900; color: #c21a70; } .modes dd { margin: 0; font-size: 1.15rem; }
 .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2.4rem 1.5rem; margin: 2.6rem 0 2rem; } figure { margin: 0 auto; } figcaption { width: 230px; margin-top: 1.4rem; font-weight: 800; text-align: center; } .row .nano { --w: 230px; }

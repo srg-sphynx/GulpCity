@@ -17,8 +17,11 @@ int main(int c, char **v)
     char n[20]; strcpy(dir, v[1]); if (c > 3) { W = atoi(v[2]); H = atoi(v[3]); LIM = c > 4 ? atoi(v[4]) : LIM; }
     gc_config cf = { .max_tris = LIM, .seed = 77 }; gc_init(&cf, 0, 0); soft_init(W, H); sv.xp = 2000; sv.coins = 512; sv.owned = 0x1f05; sv.seen = 1;
     run(60); snap("title");
-    for (int t = 0; t < 4; t++) { sv.theme = t; sv.mode = t == 3 ? BATTLE : CLASSIC; sv.skin = (int[]){ 0, 12, 10, 14 }[t]; begin(); run(175); if (!t) snap("a_start"); run(420); snprintf(n, 20, "b%d_early", t); snap(n); give(0, 180); run(700); snprintf(n, 20, "c%d_mid", t); snap(n); give(0, 1000); if (!ho[0].alive) spawn(0, 1), g.alive++; run(700); snprintf(n, 20, "d%d_late", t); snap(n); if (gm.screen != S_PLAY) fprintf(stderr, "ended early\n"); if (!t) { go(S_PAUSE); run(10); snap("pause"); } }
+    for (int t = 0; t < N_CITIES; t++) {
+        sv.theme = t; sv.mode = t == 3 ? BATTLE : CLASSIC; sv.skin = (int[]){ 0, 12, 10, 14, 18, 13, 21 }[t]; begin(); run(175); if (!t) snap("a_start"); run(420); snprintf(n, 20, "b%d_early", t); snap(n); give(0, 180); run(700); snprintf(n, 20, "c%d_mid", t); snap(n); give(0, 1000); if (!ho[0].alive) spawn(0, 1), g.alive++; run(700); snprintf(n, 20, "d%d_late", t); snap(n); if (gm.screen != S_PLAY) fprintf(stderr, "ended early\n"); if (!t) { go(S_PAUSE); run(10); snap("pause"); go(S_PLAY); }
+    }
     give(0, 3000); finish(); run(60); snap("over"); run(200); snap("result");
-    go(S_SKINS); run(5); snap("skins"); sv.goal[1].have = sv.goal[1].want / 2; sv.goal[2].have = sv.goal[2].want; sv.goal[2].done = 1; go(S_GOALS); run(5); snap("goals"); go(S_STATS); run(5); snap("stats"); go(S_SETUP); run(5); snap("setup");
+    for (int m = RUSH; m <= ZEN; m++) { static const char *const N[] = { "m_rush", "m_wish", "m_relax" }; sv.mode = m; sv.theme = m + 1; sv.skin = 16 + m; begin(); run(900); ho[0].power = m - RUSH; ho[0].power_t = 6; run(60); snap(N[m - RUSH]); if (m == HUNT) { finish(); run(260); snap("m_wish_end"); } }
+    go(S_SKINS); gm.page = 0; run(5); snap("skins"); gm.page = 1; run(5); snap("skins2"); sv.goal[1].have = sv.goal[1].want / 2; sv.goal[2].have = sv.goal[2].want; sv.goal[2].done = 1; go(S_GOALS); run(5); snap("goals"); gm.record = CLASSIC; go(S_STATS); run(5); snap("stats"); for (int k = 0; k < 3; k++) { gm.tab = k; go(S_SETUP); run(5); snprintf(n, 20, "setup%d", k); snap(n); }
     fprintf(stderr, "most: %d triangles, %d draws; %s\n", maxt, maxd, bad ? bad : "all checks passed");
 }

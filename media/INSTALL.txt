@@ -6,8 +6,10 @@ GULP CITY for iPod nano (7th generation) with NanoApps
 4. Open Gulp City from the Home Screen. If the icon isn't there, open Settings and go back
    Home, or restart the iPod.
 
+Updating? Replace the old folder. Your progress is kept.
+
 To remove it, delete "Gulp City.nanoapp". Your progress is kept in Data/GulpCity.
 
-Tested on a real 2012 model. The 2015 model should work but hasn't been tried yet.
+Made for the 2012 model; version 1.0 was played on a real one. The 2015 model should work but hasn't been tried yet.
 
 No NanoApps yet, or not sure which iPod you have? https://srg-sphynx.github.io/GulpCity/

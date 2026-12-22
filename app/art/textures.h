@@ -1,18 +1,21 @@
 /* textures.h: what is painted on each atlas (256 x 128 texels, see canvas.h). */
-#define N_THEMES 4
+#define N_THEMES 7
 typedef struct { unsigned road, walk, curb, line, grass, grass2, plaza, plaza2, lot, sand, sand2, sea, sea2; } ground_t;
 static const ground_t GROUND[N_THEMES] = {
     /* downtown */ { 0x5f6675, 0xd8d3c8, 0xaaa69d, 0xfdf6e0, 0x86cb5f, 0x78bf55, 0xe6d8bf, 0xd3c2a4, 0x747b8a, 0xf0d9a0, 0xe3c98c, 0x3fa7e0, 0x6cc3f0 },
     /* beach    */ { 0x8d8a92, 0xf7e8c8, 0xd9c39a, 0xffffff, 0x9ad96a, 0x8bcd5e, 0xffd3b4, 0xf5bd98, 0x9c98a0, 0xfbe4a6, 0xf2d58e, 0x27c3d3, 0x74e6e4 },
     /* snow     */ { 0x7f8ca6, 0xe3ecf7, 0xb4c3d9, 0xffffff, 0xf2f8ff, 0xe0ecfa, 0xcfe0f3, 0xb9cfe8, 0x93a1ba, 0xe9f2fc, 0xd9e6f5, 0x7fb9e6, 0xb4dcf5 },
     /* neon     */ { 0x2f2c55, 0x5a4f94, 0x7c6cc4, 0x5ff2ff, 0x2f7d7a, 0x287070, 0x6a4aa6, 0x7d59bd, 0x3a3568, 0x8b5fae, 0x7b52a0, 0x1b2a72, 0x3d5fd0 },
+    /* canyon   */ { 0xa8856a, 0xe9c79a, 0xc79a6c, 0xfff0cf, 0xe6b877, 0xd9a562, 0xd99a6c, 0xc4845a, 0xb58f72, 0xf2cf92, 0xe4b970, 0xc96f45, 0xe08a5c },
+    /* sweets   */ { 0x8d6152, 0xfff1dc, 0xffb3cf, 0xffffff, 0xb6efc4, 0x9fe3b3, 0xffd9e8, 0xffbfd8, 0xa5776a, 0xfff0c4, 0xffdf9e, 0xff9ac6, 0xffc4de },
+    /* moon     */ { 0x5d6280, 0xc9cddd, 0x8b90aa, 0x8ff4ff, 0xb4b7c9, 0xa2a5ba, 0xd9dce8, 0xbfc3d4, 0x6f7492, 0xc4c6d4, 0xacafc2, 0x17133b, 0x2a2460 },
 };
 
 /* Cells: road 0,0 64x128 (8 m by 16 m); crossing 64,0; grass 128,0; plaza 192,0;
  *        car park 64,64; sand 128,64; sea 192,64. */
 static void paint_ground(int t)
 {
-    const ground_t *g = &GROUND[t]; int neon = t == 3, snow = t == 2;
+    const ground_t *g = &GROUND[t]; int neon = t == 3, snow = t == 2, sweet = t == 5, moon = t == 6;
     wipe(); rs = 7 + t;
     cell(0, 0, 64, 128);
     rect(0, 0, 64, 128, rgb(g->road));
@@ -41,8 +44,16 @@ static void paint_ground(int t)
     cell(128, 0, 64, 64);
     rect(0, 0, 64, 64, rgb(g->grass));
     for (int k = 0; k < 9; k++) { float x = rnd() * 64, y = rnd() * 64; for (int q = 0; q < 9; q++) ell(x + (q % 3 - 1) * 64, y + (q / 3 - 1) * 64, 7 + k % 3 * 2, 5 + k % 2 * 2, rgba(g->grass2, .8f)); }
-    for (int k = 0; k < 16; k++) { float x = 3 + rnd() * 58, y = 3 + rnd() * 58; if (snow) disc(x, y, .9f, rgb(0xc7d9ee)); else { line(x, y, x - 1, y - 2.4f, .8f, mulc(rgb(g->grass2), .82f)); line(x, y, x + 1, y - 2.4f, .8f, mulc(rgb(g->grass2), .82f)); } }
-    if (!snow) for (int k = 0; k < 7; k++) disc(3 + rnd() * 58, 3 + rnd() * 58, 1.1f, rgb(k & 1 ? 0xffffff : neon ? 0x7dffea : 0xffe066));
+    if (moon) for (int k = 0; k < 9; k++) {                 /* craters, not grass */
+        float x = 7 + (k % 3) * 21 + rnd() * 8, y = 7 + (k / 3) * 21 + rnd() * 8, r = 2 + rnd() * 4.6f;
+        ell(x, y + .7f, r + 1, r * .84f + 1, rgb(0xcfd2e0)); ell(x, y, r, r * .8f, rgb(0x8c90a8)); ell(x + .5f, y + r * .24f, r * .76f, r * .5f, rgb(0x9da1b6));
+    } else if (sweet) for (int k = 0; k < 26; k++) {        /* sprinkles */
+        static const unsigned c[5] = { 0xff6fa8, 0xffd23c, 0x5fc8ff, 0xffffff, 0xb98cff }; float x = 3 + rnd() * 58, y = 3 + rnd() * 58, q = rnd() * 6.28f;
+        line(x, y, x + cosf(q) * 2.4f, y + sinf(q) * 2.4f, 1.3f, rgb(c[k % 5]));
+    } else {
+        for (int k = 0; k < 16; k++) { float x = 3 + rnd() * 58, y = 3 + rnd() * 58; if (snow) disc(x, y, .9f, rgb(0xc7d9ee)); else { line(x, y, x - 1, y - 2.4f, .8f, mulc(rgb(g->grass2), .82f)); line(x, y, x + 1, y - 2.4f, .8f, mulc(rgb(g->grass2), .82f)); } }
+        if (!snow) for (int k = 0; k < 7; k++) disc(3 + rnd() * 58, 3 + rnd() * 58, 1.1f, rgb(k & 1 ? 0xffffff : neon ? 0x7dffea : 0xffe066));
+    }
 
     cell(192, 0, 64, 64);
     rect(0, 0, 64, 64, rgb(g->plaza));
@@ -66,6 +77,7 @@ static void paint_ground(int t)
     rect(0, 0, 64, 64, rgb(g->sea));
     for (int k = 0; k < 11; k++) {
         float x = 4 + rnd() * 40, y = 3 + k * 5.6f, w = 8 + rnd() * 10;
+        if (moon) { disc(x, y, .5f + rnd() * .7f, rgb(k % 3 ? 0xffffff : 0x9fe8ff)); disc(x + w, y + 2.6f, .6f, rgb(k & 1 ? 0xffe9a0 : 0xffffff)); continue; }   /* there is no sea: stars */
         for (float q = 0; q < w; q += .5f) disc(x + q, y + sinf(q * .7f) * .9f, .65f, rgba(g->sea2, .85f));
     }
 }
@@ -252,4 +264,6 @@ static void paint_art(void)
     NEXT("MAP"); for (int m = 0; m < 3; m++) { float a = m & 1 ? 2.4f : 0, b = m & 1 ? 0 : 2.4f; const float p[4][2] = { { 3 + m * 6.f, 4 + a }, { 9 + m * 6.f, 4 + b }, { 9 + m * 6.f, 18 + b }, { 3 + m * 6.f, 18 + a } }; for (int q = 0; q < 4; q++) line(p[q][0], p[q][1], p[(q + 1) % 4][0], p[(q + 1) % 4][1], 3.4f, rgb(0x1a1440)); }
         for (int m = 0; m < 3; m++) { float a = m & 1 ? 2.4f : 0, b = m & 1 ? 0 : 2.4f; const float p[4][2] = { { 3 + m * 6.f, 4 + a }, { 9 + m * 6.f, 4 + b }, { 9 + m * 6.f, 18 + b }, { 3 + m * 6.f, 18 + a } }; poly(p, 4, rgb(m == 0 ? 0x86d65f : m == 1 ? 0xffe08a : 0x5cc7f2)); }
     NEXT("SKULL"); disc(12, 10.4f, 9, rgb(0x1a1440)); rrect(6.4f, 13, 11.2f, 8.6f, 2, rgb(0x1a1440), rgb(0x1a1440)); disc(12, 10.4f, 7.2f, rgb(0xffffff)); rrect(8, 14, 8, 5.8f, 1.4f, rgb(0xffffff), rgb(0xffffff)); disc(9, 10.8f, 2.1f, rgb(0x1a1440)); disc(15, 10.8f, 2.1f, rgb(0x1a1440)); rect(10.4f, 16.6f, 1, 3.2f, rgb(0x1a1440)); rect(12.8f, 16.6f, 1, 3.2f, rgb(0x1a1440));
+    NEXT("BOLT"); { static const float o[6][2] = { { 13.6f, 2.4f }, { 5.4f, 13 }, { 11, 13 }, { 9.4f, 21.4f }, { 18.6f, 9.6f }, { 12.8f, 9.6f } }; const float a[4][2] = { { 13.6f, 3.6f }, { 6.6f, 12.4f }, { 12.4f, 12.4f }, { 12.9f, 9.8f } }, b[4][2] = { { 11.4f, 12.4f }, { 10, 20 }, { 17.4f, 10.2f }, { 12.4f, 10.2f } };
+        for (int m = 0; m < 6; m++) line(o[m][0], o[m][1], o[(m + 1) % 6][0], o[(m + 1) % 6][1], 4, rgb(0x1a1440)); poly(a, 4, rgb(0xffffff)); poly(b, 4, rgb(0xffffff)); for (int m = 0; m < 6; m++) line(o[m][0], o[m][1], o[(m + 1) % 6][0], o[(m + 1) % 6][1], 1.1f, rgb(0xffffff)); }
 }

@@ -11,29 +11,31 @@ An original 3D game for the 7th generation iPod nano, running on <a href="https:
 
 <p align="center"><b><a href="https://srg-sphynx.github.io/GulpCity/play/">Play in your browser</a> · <a href="https://srg-sphynx.github.io/GulpCity/">Website</a> · <a href="https://github.com/srg-sphynx/GulpCity/releases">Download</a> · <a href="#install">Install</a> · <a href="#build-it-yourself">Build</a></b></p>
 
-![Gulp City in Downtown, Sunny Bay, Snowville and Neon Night](docs/lineup.png)
+![Gulp City in Downtown, Dusty Gulch, Sugar Hills and Moon Base](docs/lineup.png)
 
 > [!NOTE]
-> **Played and working on a real iPod nano 7 (2012 model).** The 2015 model hasn't been tried yet. If you have one, please [tell us how it goes](https://github.com/srg-sphynx/GulpCity/issues/new/choose).
+> **Versions up to 1.0.0 have been played on a real iPod nano 7 (2012 model).** 1.2.0 passes every automatic test and still needs its first try on one. The 2015 model hasn't been tried yet. If you have one, please [tell us how it goes](https://github.com/srg-sphynx/GulpCity/issues/new/choose).
 
 ## The game
 
-<img src="docs/gameplay.gif" width="240" align="right" alt="Gameplay in all four cities">
+<img src="docs/gameplay.gif" width="240" align="right" alt="Gameplay in all seven cities">
 
 Start with traffic cones, grow, and finish with skyscrapers.
 
-- **Three modes:** Classic (biggest after 2 minutes), Battle (last hole standing) and Solo (eat as much as you can for stars)
-- **Four cities:** Downtown, then Sunny Bay, Snowville and Neon Night as you level up
-- **50 kinds of 3D objects** that tip over the edge and fall in
+- **Six modes:** Classic (biggest after 2 minutes), Battle (last hole standing), Solo (eat as much as you can), Rush (every bite wins time), Wish List (find what it asks for) and Relax (no clock)
+- **Seven cities:** Downtown, then Sunny Bay, Snowville, Neon Night, Dusty Gulch, Sugar Hills and Moon Base, one per level
+- **82 kinds of 3D objects** that rock, topple, roll, get knocked about and fall in, slowly on the moon
+- **Four power-ups:** Magnet, Turbo, Giant and Freeze
 - **Seven rivals** that hunt smaller holes and run from bigger ones
-- **16 hole designs**, changing goals, player levels and records
-- **Drag or tilt** to move
+- **24 hole designs**, changing goals, player levels and records
+- **Drag or tilt** to move, with a sensitivity setting for each
+- **Settings** for camera distance, rival strength, power-ups, screen shake and more
 - **[Playable in a browser](https://srg-sphynx.github.io/GulpCity/play/)**, on a computer or a phone
 - **No sound**, on purpose
 
 <br clear="right">
 
-![The title, hole designs, goals and results screens](docs/menus.png)
+![The title, hole designs, a Wish List round and the settings](docs/menus.png)
 
 <sub>The game's own code drew these pictures on a Mac at the nano's 240 × 432 resolution. The iPods around them are a mockup.</sub>
 
@@ -48,7 +50,7 @@ Start with traffic cones, grow, and finish with skyscrapers.
 You also need:
 
 - **[NanoApps](https://github.com/nfzerox/NanoApps)** on the iPod. It is based on Apple's 1.1.2 software. Gulp City was built against release `da072f0` (19 December 2026).
-- A computer that shows the iPod as a disk (Mac or Windows), a Lightning cable that carries data, and about 300 KB free.
+- A computer that shows the iPod as a disk (Mac or Windows), a Lightning cable that carries data, and about 500 KB free.
 
 To see an iPod's software version, open Settings > General > About.
 

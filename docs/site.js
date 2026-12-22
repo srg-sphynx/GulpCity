@@ -83,12 +83,12 @@ import { start as play } from './game/game.js';
   }
   $('tap').addEventListener('click', begin); $('play-link').addEventListener('click', begin);
 
-  const CITY = [['Downtown', 'Parks, car parks and office blocks. Open from the start.', 'green', 'pink'], ['Sunny Bay', 'Beach umbrellas, palms and a stadium by the sea. Opens at level 2.', 'blue', 'yellow'], ['Snowville', 'Snowy pines and glass towers. Opens at level 4.', 'slate', 'blue'], ['Neon Night', 'The lights are on and everything glows. Opens at level 6.', 'slate', 'purple']];
-  const tabs = [0, 1, 2, 3].map(i => $('t' + i));
+  const CITY = [['Downtown', 'Parks, car parks and office blocks. Open from the start.', 'green', 'pink'], ['Sunny Bay', 'Beach umbrellas, palms and a stadium by the sea. Opens at level 2.', 'blue', 'yellow'], ['Snowville', 'Snowy pines and glass towers. Opens at level 3.', 'slate', 'blue'], ['Neon Night', 'The lights are on and everything glows. Opens at level 4.', 'slate', 'purple'], ['Dusty Gulch', 'Cactuses, a saloon, rolling tumbleweed and a mesa. Opens at level 5.', 'yellow', 'green'], ['Sugar Hills', 'Cookie houses, donut shops and towering cakes. Opens at level 6.', 'pink', 'yellow'], ['Moon Base', 'Rovers, domes, rockets and low gravity. Opens at level 7.', 'slate', 'purple']];
+  const tabs = CITY.map((_, i) => i).map(i => $('t' + i));
   function city(i, focus) {
     tabs.forEach((t, k) => { t.setAttribute('aria-selected', k === i); t.tabIndex = k === i ? 0 : -1; }); if (focus) tabs[i].focus();
     document.querySelector('.cities').dataset.city = i; $('city').setAttribute('aria-labelledby', 't' + i); $('city-text').textContent = CITY[i][1];
     $('s1').src = `shots/c${i}_mid.png`; $('s2').src = `shots/d${i}_late.png`; $('s1').alt = CITY[i][0] + ' early in a round'; $('s2').alt = CITY[i][0] + ' late in a round'; $('n1').className = 'nano ' + CITY[i][2]; $('n2').className = 'nano ' + CITY[i][3];
   }
-  tabs.forEach((t, i) => { t.addEventListener('click', () => city(i)); t.addEventListener('keydown', e => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: 3, ArrowLeft: 3 }[e.key]; if (d) { e.preventDefault(); city((i + d) % 4, true); } }); }); city(0);
+  tabs.forEach((t, i) => { t.addEventListener('click', () => city(i)); t.addEventListener('keydown', e => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: CITY.length - 1, ArrowLeft: CITY.length - 1 }[e.key]; if (d) { e.preventDefault(); city((i + d) % CITY.length, true); } }); }); city(0);
 })();

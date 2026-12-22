@@ -24,7 +24,7 @@ export async function start(canvas) {
     vb = gl.createBuffer(); ib = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
     [[4, gl.FLOAT, false, 0], [2, gl.FLOAT, false, 16], [4, gl.UNSIGNED_BYTE, true, 24]].forEach(([n, type, norm, off], i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, type, norm, 28, off); });
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthFunc(gl.LEQUAL); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    textures = Array.from({ length: 14 }, (_, t) => {
+    textures = Array.from({ length: g.web_textures() }, (_, t) => {
       const at = g.web_texture(t), w = i32[info], h = i32[info + 1], a = i32[info + 2], x = gl.createTexture(), f = a ? gl.RGBA : gl.RGB; gl.bindTexture(gl.TEXTURE_2D, x);
       for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
       gl.texImage2D(gl.TEXTURE_2D, 0, f, w, h, 0, f, a ? gl.UNSIGNED_SHORT_4_4_4_4 : gl.UNSIGNED_SHORT_5_6_5, new Uint16Array(memory.buffer, at, w * h)); return x;

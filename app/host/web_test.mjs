@@ -7,13 +7,13 @@ async function boot(save) {
   let ms = 1000, last = null; const W = 480, H = 864;
   const run = (n, down = 0, x = 0, y = 0, t = [0, .5, .86]) => { while (n--) {
     const l = g.web_frame(W, H, ms += 16, down, x, y, 1, ...t) >> 2, [v, i, q, nv, ni, nd] = i32.subarray(l, l + 6); let sum = 0; frames++; most = Math.max(most, ni / 3); ok(nv > 0 && nd > 0 && ni / 3 <= 9000, 'list sizes'); ok(sp.value === 131072, 'stack');
-    for (let k = 0; k < nd; k++) { const h = new Uint16Array(memory.buffer, q + k * 12 + 4, 4); sum += h[3]; ok(u8[q + k * 12] < 14 && h[0] + h[1] <= nv && h[2] + h[3] <= ni, 'draw'); } ok(sum === ni, 'draws add up');
+    for (let k = 0; k < nd; k++) { const h = new Uint16Array(memory.buffer, q + k * 12 + 4, 4); sum += h[3]; ok(u8[q + k * 12] < g.web_textures() && h[0] + h[1] <= nv && h[2] + h[3] <= ni, 'draw'); } ok(sum === ni, 'draws add up');
     if (frames % 50 === 0) for (let k = 0; k < nv; k++) { const p = f32.subarray((v >> 2) + k * 7, (v >> 2) + k * 7 + 4); ok(p[3] > 0 && Math.abs(p[0]) <= p[3] * 1.0001 && Math.abs(p[1]) <= p[3] * 1.0001, 'corner in view'); }
     const s = g.web_save(); if (s) last = u8.slice(s, s + i32[info]); } };
   return { g, run, info, i32, save: () => last, tap: (x, y) => { run(1); run(1, 1, x * 2, y * 2); run(1); } };
 }
-let a = await boot(); for (let t = 0; t < 14; t++) { ok(a.g.web_texture(t) > 0 && a.i32[a.info] > 0, 'texture ' + t); }
-a.run(90); a.tap(204, 386); a.tap(180, 93); ok(a.g.web_tilting() === 1, 'tilting chosen'); a.tap(24, 23); a.tap(120, 327); a.run(200); ok(a.g.web_playing() === 1, 'playing');
+let a = await boot(); for (let t = 0; t < a.g.web_textures(); t++) { ok(a.g.web_texture(t) > 0 && a.i32[a.info] > 0, 'texture ' + t); }
+a.run(90); a.tap(204, 386); a.tap(180, 108); ok(a.g.web_tilting() === 1, 'tilting chosen'); a.tap(24, 23); a.tap(120, 327); a.run(200); ok(a.g.web_playing() === 1, 'playing');
 
 // Held at 30 degrees, then the top edge raised (towards the player), lowered, and each side dipped. z grows down the screen.
 const held = (up, side) => { const u = up * Math.PI / 180, s = side * Math.PI / 180; return [Math.cos(u) * Math.sin(s), Math.sin(u), Math.cos(u) * Math.cos(s)]; };

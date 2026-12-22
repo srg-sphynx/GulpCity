@@ -10,7 +10,7 @@ sed 's/#include "..\/nano\/hidden.h"/#include "hidden.h"/' host/nano_test.c > "$
 clang $F host/test.c -o "$T/test" -lm & clang $F -Wno-unused-variable -I"$T" -Ihost -x c "$T/nano_test.c" -include /dev/null -iquote . -o "$T/nano" -lm & wait
 [ -x "$T/test" ] && [ -x "$T/nano" ] || exit 1
 bad=0; pids=()
-for a in "1 1" "1 2" "1 3" "2 1" "2 2" "3 1" "4 1" "5 1" "6 1"; do "$T/test" $a & pids+=($!); done
+for a in "1 1" "1 2" "1 3" "2 1" "2 2" "3 1" "4 1" "5 1" "6 1" "7 1" "8 1"; do "$T/test" $a & pids+=($!); done
 "$T/nano" & pids+=($!)
 for p in "${pids[@]}"; do wait $p || bad=1; done
 [ $bad = 0 ] && echo "ALL PASSED" || echo "SOME FAILED"; exit $bad

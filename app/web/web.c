@@ -10,6 +10,7 @@ const gc_list *EXPORT(web_frame)(int w, int h, uint32_t ms, int down, int x, int
 { gc_input in = { .w = w, .h = h, .ms = ms, .down = down, .x = x, .y = y, .has_tilt = tilt, .tilt_x = tx, .tilt_y = ty, .tilt_z = tz }; return gc_frame(&in); }
 const void *EXPORT(web_save)(void) { return gc_save(&info[0]); }    /* its size is in info[0] */
 const uint16_t *EXPORT(web_texture)(int t) { return gc_texture(t, &info[0], &info[1], &info[2]); }
+int      EXPORT(web_textures)(void) { return N_TEX; }
 int      EXPORT(web_playing)(void) { return gm.screen == S_PLAY; }
 float    EXPORT(web_at)(int axis) { return axis ? ho[0].z : ho[0].x; }      /* where the player is, for the tests */
 int      EXPORT(web_tilting)(void) { return sv.tilt; }

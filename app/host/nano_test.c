@@ -5,6 +5,7 @@
 #include <string.h>
 #include <stdint.h>
 #include <math.h>
+#include "../core/gulp.h"
 #define HB_SDK_H
 #define HB_GL_H
 #define __GL_H__
@@ -21,7 +22,7 @@ static void glBindBuffer(GLenum t, GLuint b) { OK(b == 0, "buffers are not used"
 static void glEnableClientState(GLenum a) { arr[a == GL_VERTEX_ARRAY ? 0 : a == GL_COLOR_ARRAY ? 1 : 2] = 1; } static void glDisableClientState(GLenum a) { if (a != GL_NORMAL_ARRAY) arr[a == GL_VERTEX_ARRAY ? 0 : a == GL_COLOR_ARRAY ? 1 : 2] = 0; }
 static void glVertexPointer(int n, GLenum t, int st, const void *p) { OK(n == 4 && st == 28, "vertex layout"); vp = p; } static void glTexCoordPointer(int n, GLenum t, int st, const void *p) { OK(p == vp + 16, "uv"); } static void glColorPointer(int n, GLenum t, int st, const void *p) { OK(p == vp + 24, "colour"); }
 static void glClear(GLbitfield b) { OK(dmask, "depth cleared while masked"); clears++; } static GLenum glGetError(void) { return 0; }
-static void glBindTexture(GLenum t, GLuint n) { OK(n >= 220 && n < 234, "texture name"); bound = (int)n; }
+static void glBindTexture(GLenum t, GLuint n) { OK(n >= 220 && n < 220 + N_TEX, "texture name"); bound = (int)n; }
 static void glTexImage2D(GLenum t, int l, GLenum f, int w, int h, int b, GLenum g, GLenum ty, const void *p) { OK(w * h <= 32768 && !(w & (w - 1)) && !(h & (h - 1)), "texture size"); OK(p != 0, "pixels"); up[bound]++; upl++; volatile int s = 0; for (int i = 0; i < w * h; i++) s += ((const uint16_t *)p)[i]; }
 static void glDrawElements(GLenum m, int n, GLenum t, const void *ix)
 {
@@ -38,10 +39,10 @@ static uint64_t hb_time_uptime_us(void) { return us += 7; } static uint32_t hb_t
 #include "../nano/hidden.h"
 static void run(int n) { while (n--) { clears = draws = tris = 0; fr++; us += 16600; gl_app_frame(240, 432, (uint32_t)fr); OK(clears == 1, "one clear a frame"); OK(dmask && dtest && !blend && !arr[1], "state left behind"); if (draws > maxd) maxd = draws; if (tris > maxt) maxt = tris; } }
 static void tapn(int x, int y) { T[0] = x; T[1] = y; T[2] = 1; run(2); T[2] = 0; run(2); }
-static void relaunch(void) { memset(up, 0, sizeof up); memset(shown, 0, sizeof shown); lastshown = -99; fr += 100; nano_reset(); gm = (__typeof__(gm)){ 0 }; sv = (save_t){ 0 }; gl_app_init(); run(50); }
+static void relaunch(void) { memset(up, 0, sizeof up); memset(shown, 0, sizeof shown); lastshown = -99; fr += 100; nano_reset(); gm = (__typeof__(gm)){ 0 }; sv = (save_t){ 0 }; gl_app_init(); run(N_TEX * 3 + 8); }
 int main(void)
 {
-    gl_app_init(); run(50); OK(upl == 14, "all textures loaded"); OK(gm.screen == S_TITLE, "title"); run(60);
+    gl_app_init(); run(N_TEX * 3 + 8); OK(upl == N_TEX, "all textures loaded"); OK(gm.screen == S_TITLE, "title"); run(60);
     sv.coins = 300; tapn(36, 386); OK(gm.screen == S_SKINS, "holes screen"); tapn(90, 80); OK(sv.skin == 1, "bought"); OK(fl[0] > 0, "saved"); tapn(24, 23); tapn(120, 327); OK(gm.screen == S_COUNT, "play"); run(200);
     for (int i = 0; i < 9000; i++) { T[0] = 120 + (int)(50 * sinf(i * .013f)); T[1] = 300 + (int)(50 * cosf(i * .009f)); T[2] = i % 400 > 5; if (i == 1500) give(0, 700); if (i == 4000) give(0, 1500); run(1); } T[2] = 0; run(300); OK(gm.screen == S_RESULT, "finished"); OK(sv.games == 1, "counted"); OK(refused == 0, "a frame was refused");
     OK(fl[2] > 0, "log"); printf("  log: %.*s", fl[2] > 0 ? fl[2] : 0, (char *)fs[2]);

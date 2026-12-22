@@ -49,13 +49,13 @@ int main(int c, char **v)
     for (int m = 0; m < N_MODELS; m++) {
         nmv = nmi = 0; tint_on = 0; MODELS[m].f();
         /* the tall ones are drawn to scale but stand shorter, or they would hide the street */
-        static const struct { const char *n; float k; } SHORT[] = { { "BRICK", .8f }, { "OFFICE", .72f }, { "NEON", .76f }, { "TOWER", .64f }, { "SKY", .58f }, { "WHEEL", .86f }, { "CRANE", .86f }, { "LIGHTHOUSE", .85f }, { "XMAS", .9f } };
-        for (int j = 0; j < 9; j++) if (!strcmp(SHORT[j].n, MODELS[m].name)) for (int k = 0; k < nmv; k++) MV[k].y *= SHORT[j].k;
+        static const struct { const char *n; float k; } SHORT[] = { { "BRICK", .8f }, { "OFFICE", .72f }, { "NEON", .76f }, { "TOWER", .64f }, { "SKY", .58f }, { "WHEEL", .86f }, { "CRANE", .86f }, { "LIGHTHOUSE", .85f }, { "XMAS", .9f }, { "MESA", .8f }, { "GUMBALL", .84f }, { "ROCKET", .9f } };
+        for (int j = 0; j < 12; j++) if (!strcmp(SHORT[j].n, MODELS[m].name)) for (int k = 0; k < nmv; k++) MV[k].y *= SHORT[j].k;
         if (nmv > 255) { fprintf(stderr, "%s: %d corners is too many\n", MODELS[m].name, nmv); return 1; }
         float hx = 0, hz = 0, hy = 0;
         for (int k = 0; k < nmv; k++) {
-            mv *a = &MV[k]; int best = -1;
-            for (int j = 0; j < nn; j++) if (fabsf(NN[j][0] / 127.f - a->nx) + fabsf(NN[j][1] / 127.f - a->ny) + fabsf(NN[j][2] / 127.f - a->nz) < .13f) { best = j; break; }
+            mv *a = &MV[k]; int best = -1; float near = .2f;           /* the nearest direction already in the table */
+            for (int j = 0; j < nn; j++) { float d = fabsf(NN[j][0] / 127.f - a->nx) + fabsf(NN[j][1] / 127.f - a->ny) + fabsf(NN[j][2] / 127.f - a->nz); if (d < near) { near = d; best = j; } }
             if (best < 0) { if (nn == 256) { fprintf(stderr, "too many normals\n"); return 1; } best = nn++; NN[best][0] = (signed char)(a->nx * 127); NN[best][1] = (signed char)(a->ny * 127); NN[best][2] = (signed char)(a->nz * 127); }
             hx = fmaxf(hx, fabsf(a->x)); hz = fmaxf(hz, fabsf(a->z)); hy = fmaxf(hy, a->y);
             b += sprintf(b, "{%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,0},", (int)lrintf(a->x * 64), (int)lrintf(a->y * 64), (int)lrintf(a->z * 64), (int)lrintf(a->u), (int)lrintf(a->v), best, (int)(a->c.r * 255), (int)(a->c.g * 255), (int)(a->c.b * 255), a->tint);

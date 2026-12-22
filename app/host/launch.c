@@ -4,6 +4,7 @@
  * addresses. Any other firmware address, or a crash, is reported and fails. */
 #include <stdint.h>
 #include "hb_shared.h"
+#include "gulp.h"
 static long sys(long n, long a, long b, long c, long d, long e, long f) { register long r7 asm("r7") = n; register long r0 asm("r0") = a; register long r1 asm("r1") = b; register long r2 asm("r2") = c; register long r3 asm("r3") = d; register long r4 asm("r4") = e; register long r5 asm("r5") = f; asm volatile("svc 0" : "+r"(r0) : "r"(r7), "r"(r1), "r"(r2), "r"(r3), "r"(r4), "r"(r5) : "memory", "lr"); return r0; }
 void *memset(void *p, int v, unsigned n) { unsigned char *b = p; while (n--) *b++ = (unsigned char)v; return p; }
 void *memcpy(void *d, const void *s, unsigned n) { unsigned char *a = d; const unsigned char *b = s; while (n--) *a++ = *b++; return d; }
@@ -21,7 +22,7 @@ static uint32_t f0(void) { calls++; return 0; } static uint32_t f1(void) { calls
 static uint8_t gc[0x3000] __attribute__((aligned(8)));
 static void *fgc(void) { *(uint32_t *)(gc + 0x1490) = 0x101; return gc; }
 static void fenable(uint32_t c) { if (c == 0xBE2) blend_on = 1; if (c == 0xB44) bad("culling is on", c); } static void fdisable(uint32_t c) { if (c == 0xBE2) blend_on = 0; }
-static void fbind(void *g, uint32_t t, uint32_t n) { (void)g; (void)t; if (n < 220 || n > 233) bad("texture name", n); else bound = n; }
+static void fbind(void *g, uint32_t t, uint32_t n) { (void)g; (void)t; if (n < 220 || n >= 220 + N_TEX) bad("texture name", n); else bound = n; }
 static void fimg(void *g, uint32_t t, int l, int f, int w, int h, int b, uint32_t fm, uint32_t ty, const uint16_t *p) { volatile uint32_t s = 0; (void)g; (void)t; (void)l; (void)f; (void)b; (void)fm; if (w * h > 32768 || (ty != 0x8033 && ty != 0x8363)) bad("texture", ty); for (int i = 0; i < w * h; i++) s += p[i]; up[bound] = 1; uploads++; }
 static void fvp(void *g, int n, uint32_t t, uint32_t st, const void *p) { (void)g; if (n != 4 || t != 0x1406) bad("vertex format", t); vptr = p; vstride = st; }
 static void fen(void *g, uint32_t a) { (void)g; arrays |= 1u << (a & 15); } static void fdis(void *g, uint32_t a) { (void)g; arrays &= ~(1u << (a & 15)); }
@@ -88,7 +89,7 @@ __attribute__((used)) static void run(void)
     shared.magic = HB_SHARED_MAGIC; shared.version = HB_SHARED_VERSION; shared.trace = ftrace; shared.touch[0] = (int32_t)TOUCH_MAGIC;
     f = launch(); if (!f || (uint32_t)f == 0xdead) { say("  FAIL: the app refused to start "); hex((uint32_t)f); say("\n"); quit(1); }
     say("  entered; frame function at offset "); hex((uint32_t)f - base); say("\n");
-    frames(f, 50, 0, 0, 0); if (uploads != 14) bad("textures", uploads); if (!tcb[12]) bad("no floating-point context", 0); if (!made) bad("no data folder", 0);
+    frames(f, N_TEX * 3 + 8, 0, 0, 0); if (uploads != N_TEX) bad("textures", uploads); if (!tcb[12]) bad("no floating-point context", 0); if (!made) bad("no data folder", 0);
     say("  loaded, title screen showing\n"); frames(f, 60, 0, 0, 0); frames(f, 3, 120, 327, 1); frames(f, 240, 0, 0, 0); if (wrote) bad("early write", wrote);
     for (int i = 0; i < PLAY; i++) { int k = i % 160; frames(f, 1, 120 + (k < 80 ? k - 40 : 120 - k), 300 + ((i / 90) & 1 ? 28 : -28), i % 400 > 4); }
     frames(f, 300, 0, 0, 0); wasm = wrote; if (!wasm) bad("the round was not saved", 0); say("  played a round and saved\n");

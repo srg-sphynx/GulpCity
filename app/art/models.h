@@ -157,6 +157,116 @@ static void m_stadium(void)
     quad((const float[4][3]){ { -.2f, .5f, 5.f }, { .2f, .5f, 5.f }, { .2f, .5f, -5.f }, { -.2f, .5f, -5.f } }, T_W, WH, 1, 1);
 }
 
+/* ---- in every city ---- */
+static void m_ball(void) { static const unsigned c[3] = { 0xff5a5f, 0xffffff, 0x3bb4ff }; for (int j = 0; j < 3; j++) { static const float r[4] = { .2f, .46f, .46f, .2f }, y[4] = { 0, .28f, .62f, .9f }; for (int k = 0; k < 6; k++) { float a = k * (float)M_PI / 3, b = a + (float)M_PI / 3; quad((const float[4][3]){ { cosf(b) * r[j], y[j], sinf(b) * r[j] }, { cosf(a) * r[j], y[j], sinf(a) * r[j] }, { cosf(a) * r[j + 1], y[j + 1], sinf(a) * r[j + 1] }, { cosf(b) * r[j + 1], y[j + 1], sinf(b) * r[j + 1] } }, T_W, rgb(c[k % 3]), .92f, 1); } } prism(6, 0, .88f, 0, .2f, .19f, .03f, T_W, rgb(0xffffff), rgb(0xffe14d)); }
+static void m_dog(void) { tinted(1); tbox(0, .3f, -.05f, .36f, .36f, .8f, .32f, .74f, T_W, T_W, WH, WH, 0); tbox(0, .52f, .48f, .36f, .36f, .38f, .32f, .34f, T_W, T_W, WH, WH, 0); tinted(0); tbox(0, .54f, .74f, .18f, .16f, .2f, .16f, .18f, T_W, T_W, rgb(0x3a2c30), rgb(0x5a4448), NB); for (int k = 0; k < 2; k++) { tbox(k ? .2f : -.2f, .62f, .44f, .08f, .34f, .2f, .06f, .14f, T_W, T_W, rgb(0x8a5a3c), rgb(0x8a5a3c), 0); tbox(0, 0, k ? .24f : -.32f, .34f, .32f, .13f, .34f, .13f, T_W, T_W, rgb(0xe9d9c4), WH, NT); } tbox(0, .6f, -.5f, .1f, .34f, .12f, .06f, .08f, T_W, T_W, rgb(0x8a5a3c), rgb(0x8a5a3c), 0); }
+static void m_scooter(void) { tinted(1); box(0, .16f, 0, .32f, .1f, 1.3f, WH); tbox(0, .2f, .6f, .12f, 1.1f, .12f, .1f, .1f, T_W, T_W, WH, WH, 0); tinted(0); box(0, 1.24f, .6f, .8f, .1f, .1f, rgb(0x3a4468)); for (int k = 0; k < 2; k++) tbox(0, 0, k ? .62f : -.6f, .14f, .32f, .34f, .14f, .22f, T_W, T_W, rgb(0x262b40), rgb(0x49506e), 0); }
+static void m_slide(void)
+{
+    for (int k = 0; k < 2; k++) { box(k ? .5f : -.5f, 0, -1.1f, .14f, 2.6f, .14f, rgb(0x3b78ff)); quad((const float[4][3]){ { k ? .62f : -.5f, 1.55f, -.8f }, { k ? .62f : -.5f, .1f, 1.7f }, { k ? .62f : -.5f, .5f, 1.7f }, { k ? .62f : -.5f, 1.95f, -.8f } }, T_W, rgb(0xffb62e), .9f, 1); }
+    tinted(1); quad((const float[4][3]){ { -.5f, .12f, 1.7f }, { .5f, .12f, 1.7f }, { .5f, 1.6f, -.8f }, { -.5f, 1.6f, -.8f } }, T_W, WH, 1, .92f); tbox(0, 1.5f, -1.1f, 1.3f, .16f, .8f, 1.3f, .8f, T_W, T_W, WH, WH, 0); tinted(0);
+    tbox(0, 2.5f, -1.1f, 1.6f, .7f, 1.2f, .1f, .1f, T_W, T_W, rgb(0xff5a5f), rgb(0xff5a5f), NT); for (int k = 0; k < 3; k++) box(0, .3f + k * .42f, -1.6f, 1.f, .1f, .1f, rgb(0xb9c0d4));
+}
+static void m_pool(void) { tbox(0, 0, 0, 7.2f, .34f, 4.8f, 7.f, 4.6f, T_W, T_W, rgb(0xf5efe6), rgb(0xffffff), 0); quad((const float[4][3]){ { -3.f, .4f, 1.8f }, { 3.f, .4f, 1.8f }, { 3.f, .4f, -1.8f }, { -3.f, .4f, -1.8f } }, T_W, rgb(0x4fd0f5), 1, .86f); tinted(1); prism(8, 1.3f, .42f, .4f, .75f, .62f, .22f, T_STRIPE, WH, rgb(0x5fd8f8)); tinted(0); tbox(-2.9f, .3f, -1.6f, .9f, .5f, 1.f, .9f, 1.f, T_W, T_W, rgb(0xd5daea), WH, 0); tbox(-2.2f, .8f, -1.6f, 2.3f, .1f, .7f, 2.3f, .7f, T_W, T_W, rgb(0xff8a5c), rgb(0xffb08a), 0); }
+static void m_balloon(void) { tinted(1); static const float r[5] = { .5f, 1.9f, 2.6f, 2.1f, .5f }, y[5] = { 3.4f, 5.1f, 7.2f, 9.1f, 10.1f }; for (int j = 0; j < 4; j++) for (int k = 0; k < 8; k++) { float a = k * (float)M_PI / 4, b = a + (float)M_PI / 4; tinted((k + j) & 1); quad((const float[4][3]){ { cosf(b) * r[j], y[j], sinf(b) * r[j] }, { cosf(a) * r[j], y[j], sinf(a) * r[j] }, { cosf(a) * r[j + 1], y[j + 1], sinf(a) * r[j + 1] }, { cosf(b) * r[j + 1], y[j + 1], sinf(b) * r[j + 1] } }, T_W, (k + j) & 1 ? WH : rgb(0xfff4dc), .9f, 1); } tinted(0); tbox(0, .1f, 0, 1.2f, 1.f, 1.2f, 1.4f, 1.4f, T_CRATE, T_W, rgb(0xd9a062), rgb(0x6b4226), 0); for (int k = 0; k < 2; k++) box(k ? .6f : -.6f, 1.f, 0, .08f, 2.6f, .08f, rgb(0x6b4226)); }
+
+/* ---- the canyon town ---- */
+static void m_cactus(void) { col g = rgb(0x4fa868), h = rgb(0x7fd08a); prism(6, 0, 0, 0, .34f, .3f, 2.9f, T_W, g, (col){ 0 }); prism(6, 0, 2.9f, 0, .3f, .1f, .24f, T_W, h, h); tbox(.55f, 1.2f, 0, .7f, .34f, .36f, .7f, .36f, T_W, T_W, g, h, NL); tbox(.78f, 1.5f, 0, .34f, .95f, .36f, .26f, .28f, T_W, T_W, g, h, 0); tbox(-.52f, .85f, 0, .66f, .32f, .34f, .66f, .34f, T_W, T_W, g, h, NR); tbox(-.72f, 1.1f, 0, .32f, .8f, .34f, .24f, .26f, T_W, T_W, g, h, 0); tbox(0, 3.1f, 0, .26f, .2f, .26f, .36f, .36f, T_W, T_W, rgb(0xff6fa8), rgb(0xffa0c8), 0); }
+static void m_boulder(void) { tinted(1); tbox(-.1f, 0, 0, 2.6f, 1.f, 2.1f, 2.3f, 1.8f, T_W, T_W, rgb(0xe0d8d0), WH, NT); tbox(-.1f, 1.f, 0, 2.3f, .75f, 1.8f, 1.1f, .8f, T_W, T_W, rgb(0xf0e8e0), WH, 0); tbox(1.1f, 0, .7f, 1.1f, .8f, 1.f, .5f, .5f, T_W, T_W, rgb(0xd8d0c8), WH, 0); }
+static void m_tumble(void) { ball(6, 0, .5f, 0, .56f, .62f, T_CRATE, rgb(0xc89a5a), rgb(0xe0b878)); }
+static void m_hay(void) { prism(8, 0, 0, 0, .95f, .95f, 1.3f, T_TILE, rgb(0xf0c85a), rgb(0xffe08a)); }
+static void m_wagon(void)
+{
+    tbox(0, .7f, 0, 1.7f, .8f, 3.4f, 1.8f, 3.6f, T_CRATE, T_W, rgb(0xb9793f), rgb(0x8a5a34), 0); static const float x[5] = { .95f, .9f, 0, -.9f, -.95f }, y[5] = { 1.5f, 2.4f, 3.f, 2.4f, 1.5f };
+    for (int k = 0; k < 4; k++) quad((const float[4][3]){ { x[k], y[k], 1.7f }, { x[k], y[k], -1.7f }, { x[k + 1], y[k + 1], -1.7f }, { x[k + 1], y[k + 1], 1.7f } }, T_W, k == 1 || k == 2 ? rgb(0xfff8ea) : rgb(0xf0e2c8), .94f, 1);
+    for (int k = 0; k < 2; k++) { float z = k ? -1.7f : 1.7f, s = k ? -1 : 1; quad((const float[4][3]){ { -.9f * s, 1.5f, z }, { .9f * s, 1.5f, z }, { .85f * s, 2.4f, z }, { -.85f * s, 2.4f, z } }, T_W, rgb(0x6b5a4c), 1, 1); quad((const float[4][3]){ { -.85f * s, 2.4f, z }, { .85f * s, 2.4f, z }, { 0, 3.f, z }, { 0, 3.f, z } }, T_W, rgb(0x7d6a5a), 1, 1); }
+    for (int k = 0; k < 4; k++) { float s = k & 1 ? 1 : -1, z = k & 2 ? 1.2f : -1.2f; float v[4][3] = { { s * 1.06f, 0, z }, { s * 1.06f, .72f, z - .72f * s }, { s * 1.06f, 1.44f, z }, { s * 1.06f, .72f, z + .72f * s } }; quad((const float (*)[3])v, T_W, rgb(0x6b4226), 1, 1); float q[4][3] = { { s * 1.1f, .3f, z }, { s * 1.1f, .72f, z - .42f * s }, { s * 1.1f, 1.14f, z }, { s * 1.1f, .72f, z + .42f * s } }; quad((const float (*)[3])q, T_W, rgb(0xe0a05c), 1, 1); }
+}
+static void m_adobe(void) { tinted(1); tbox(-.8f, 0, 0, 7.4f, 3.8f, 6.8f, 7.f, 6.4f, T_HOUSE, T_W, WH, WH, 0); tbox(-1.4f, 3.8f, -.8f, 4.6f, 2.7f, 4.6f, 4.3f, 4.3f, T_HOUSE, T_W, WH, WH, 0); tbox(3.7f, 0, .8f, 2.6f, 2.6f, 4.6f, 2.4f, 4.4f, T_W, T_W, WH, WH, NL); tinted(0); for (int k = 0; k < 5; k++) box(-3.6f + k * 1.4f, 3.2f, 3.35f, .24f, .24f, .6f, rgb(0x7a4a2c)); tbox(3.7f, 2.6f, .8f, 3.f, .3f, 5.f, 3, 5, T_STRIPE, T_STRIPE, rgb(0xffb27a), rgb(0xffe0b0), 0); }
+static void m_saloon(void) { tinted(1); tbox(0, 0, -.6f, 9.6f, 4.8f, 7.f, 9.6f, 7.f, T_SHOP, T_ROOF, WH, WH, 0); tbox(0, 4.6f, 2.8f, 10.2f, 2.6f, .5f, 10.2f, .5f, T_CRATE, T_W, WH, WH, 0); tbox(0, 7.2f, 2.8f, 5.4f, 1.3f, .5f, 3.4f, .5f, T_CRATE, T_W, WH, WH, 0); tinted(0); tbox(0, 5.1f, 3.1f, 4.4f, 1.8f, .3f, 4.4f, .3f, T_STARS, T_W, rgb(0xffe9a0), WH, NB); tbox(0, 3.f, 3.9f, 10.f, .3f, 2.f, 10, 2, T_W, T_TILE, rgb(0x8a5a34), rgb(0xc07a48), 0); for (int k = 0; k < 4; k++) box(-4.5f + k * 3.f, 0, 4.6f, .26f, 3.f, .26f, rgb(0x8a5a34)); }
+static void m_windmill(void)
+{
+    for (int k = 0; k < 4; k++) { float s = k & 1 ? 1 : -1, z = k & 2 ? 1 : -1; tbox(s * .9f, 0, z * .9f, .34f, 9.4f, .34f, .3f, .3f, T_W, T_W, rgb(0x9a6a43), rgb(0x9a6a43), NT); }
+    for (int k = 0; k < 3; k++) box(0, 1.8f + k * 2.8f, .92f, 2.f, .24f, .2f, rgb(0xb98455)); tbox(0, 9.3f, 0, 2.4f, .5f, 2.4f, 1.4f, 1.4f, T_W, T_W, rgb(0x9a6a43), rgb(0xc89a6a), 0); tbox(0, 9.8f, -1.f, .5f, .7f, 3.f, .5f, 2.8f, T_W, T_W, rgb(0x6f7ea8), rgb(0x99a8d0), 0);
+    for (int k = 0; k < 8; k++) { float a = k * (float)M_PI / 4, c = cosf(a), s = sinf(a), w = .3f, v = .95f; quad((const float[4][3]){ { c * .5f + s * w, 10.2f + s * .5f - c * w, .7f }, { c * 3.1f + s * v, 10.2f + s * 3.1f - c * v, .7f }, { c * 3.1f - s * v, 10.2f + s * 3.1f + c * v, .8f }, { c * .5f - s * w, 10.2f + s * .5f + c * w, .8f } }, T_W, rgb(k & 1 ? 0xffffff : 0xff6a5c), 1, 1); }
+}
+static void m_mesa(void) { static const float r[5] = { 12.4f, 10.6f, 9.8f, 8.f, 7.4f }, y[5] = { 0, 4.2f, 9.f, 12.6f, 17.f }; static const unsigned c[4] = { 0xc4683f, 0xe08a5a, 0xc96f45, 0xeda070 }; for (int j = 0; j < 4; j++) for (int k = 0; k < 9; k++) { float a = k * 2 * (float)M_PI / 9 + .2f, b = a + 2 * (float)M_PI / 9; static const float w[9] = { 1, .9f, 1.05f, .94f, 1.02f, .88f, 1.06f, .95f, .92f }; float p = w[k], q = w[(k + 1) % 9]; quad((const float[4][3]){ { cosf(b) * r[j] * q, y[j], sinf(b) * r[j] * q }, { cosf(a) * r[j] * p, y[j], sinf(a) * r[j] * p }, { cosf(a) * r[j + 1] * p, y[j + 1], sinf(a) * r[j + 1] * p }, { cosf(b) * r[j + 1] * q, y[j + 1], sinf(b) * r[j + 1] * q } }, T_W, rgb(c[j]), .94f, 1); } prism(9, 0, 16.6f, 0, 7.f, 6.6f, .4f, T_W, rgb(0xeda070), rgb(0xf5b888)); tbox(2.f, 17.f, 1.4f, .5f, 2.4f, .5f, .4f, .4f, T_W, T_W, rgb(0x4fa868), rgb(0x7fd08a), 0); tbox(-2.4f, 17.f, -1.f, 2.6f, 1.6f, 2.f, 1.2f, 1.f, T_W, T_W, rgb(0xc96f45), rgb(0xf5b888), 0); }
+
+/* ---- the town of sweets ---- */
+static void m_lolly(void)
+{
+    prism(5, 0, 0, 0, .13f, .13f, 2.4f, T_W, rgb(0xfff8ea), (col){ 0 });
+    for (int k = 0; k < 8; k++) { float a = k * (float)M_PI / 4, b = a + (float)M_PI / 4, R = 1.15f, y = 3.3f; tinted(k & 1); col c = WH; quad((const float[4][3]){ { 0, y, .26f }, { cosf(a) * R, y + sinf(a) * R, .16f }, { cosf(b) * R, y + sinf(b) * R, .16f }, { cosf(b) * R, y + sinf(b) * R, .16f } }, T_W, c, 1, 1); quad((const float[4][3]){ { cosf(a) * R, y + sinf(a) * R, .16f }, { cosf(a) * R, y + sinf(a) * R, -.16f }, { cosf(b) * R, y + sinf(b) * R, -.16f }, { cosf(b) * R, y + sinf(b) * R, .16f } }, T_W, c, .86f, .86f); quad((const float[4][3]){ { 0, y, -.26f }, { cosf(b) * R, y + sinf(b) * R, -.16f }, { cosf(a) * R, y + sinf(a) * R, -.16f }, { cosf(a) * R, y + sinf(a) * R, -.16f } }, T_W, c, 1, 1); }
+    tinted(0);
+}
+static void m_gumdrop(void) { tinted(1); prism(7, 0, 0, 0, .8f, .66f, .7f, T_LEAF, WH, (col){ 0 }); prism(7, 0, .7f, 0, .66f, .26f, .42f, T_LEAF, WH, WH); }
+static void m_cane(void) { tbox(0, 0, 0, .34f, 3.6f, .34f, .34f, .34f, T_STRIPE, T_W, WH, WH, NT); tbox(0, 3.6f, .22f, .34f, .5f, .8f, .34f, .5f, T_W, T_W, WH, WH, 0); tbox(0, 4.f, .7f, .34f, .34f, .9f, .34f, .7f, T_W, T_W, rgb(0xff4f58), rgb(0xff7a80), 0); tbox(0, 3.1f, 1.16f, .34f, 1.f, .34f, .34f, .34f, T_STRIPE, T_W, WH, WH, 0); tbox(0, 2.66f, 1.16f, .5f, .44f, .5f, .4f, .4f, T_W, T_W, rgb(0xfff2a8), rgb(0xffe27a), 0); }
+static void m_cupcake(void) { tinted(1); prism(10, 0, 0, 0, 1.7f, 2.3f, 1.9f, T_STRIPE, WH, (col){ 0 }); tinted(0); prism(10, 0, 1.9f, 0, 2.6f, 2.f, .9f, T_W, rgb(0xff9ac6), (col){ 0 }); prism(9, 0, 2.8f, 0, 2.05f, 1.2f, .85f, T_W, rgb(0xffb8d8), (col){ 0 }); prism(8, 0, 3.6f, 0, 1.25f, .4f, .8f, T_W, rgb(0xffd4e8), rgb(0xffe8f3)); ball(6, 0, 4.75f, 0, .5f, .5f, T_W, rgb(0xff3b4e), rgb(0xff8a90)); }
+static void m_ginger(void)
+{
+    tbox(0, 0, 0, 7.6f, 3.6f, 6.4f, 7.6f, 6.4f, T_HOUSE, T_W, rgb(0xd0894a), WH, NT); gable(0, 3.5f, 0, 7.6f, 6.4f, 3.5f, T_W, rgb(0xffffff), rgb(0xc07a3e));
+    static const unsigned c[5] = { 0xff5a7a, 0x5fd0ff, 0xffd23c, 0x7fdc6a, 0xb98cff };
+    for (int k = 0; k < 5; k++) { float x = -3.2f + k * 1.6f, y = 4.3f + (k & 1) * 1.1f, z = 3.2f - (k & 1) * 1.1f; tbox(x, y, z, .75f, .5f, .75f, .4f, .4f, T_W, T_W, rgb(c[k]), mulc(rgb(c[k]), 1.12f), NB); }
+    for (int k = 0; k < 2; k++) box(k ? 3.7f : -3.7f, 0, 3.2f, .4f, 3.6f, .4f, rgb(0xffffff)); tbox(-2.2f, 4.8f, -1.2f, .9f, 2.6f, .9f, .9f, .9f, T_STRIPE, T_W, WH, WH, 0);
+}
+static void m_cake(void)
+{
+    static const float R[3] = { 5.6f, 4.1f, 2.6f }; static const unsigned c[3] = { 0xffc9e0, 0xfff0c4, 0xbfe8ff };
+    for (int k = 0; k < 3; k++) { float y = k * 4.6f; prism(7, 0, y, 0, R[k], R[k], 3.5f, T_W, rgb(c[k]), (col){ 0 }); prism(7, 0, y + 3.5f, 0, R[k] * 1.05f, R[k] * .98f, 1.1f, T_W, WH, k == 2 ? WH : rgb(0xfff8f2)); }
+    tbox(0, 13.8f, 0, .9f, 2.4f, .9f, .9f, .9f, T_STRIPE, T_W, WH, WH, NT); tbox(0, 16.2f, 0, .7f, 1.3f, .7f, .06f, .06f, T_W, T_W, rgb(0xffb62e), rgb(0xffe14d), NT);
+}
+static void m_donut(void)
+{
+    tinted(1); tbox(0, 0, 0, 9.f, 4.6f, 7.6f, 9, 7.6f, T_SHOP, T_ROOF, WH, WH, 0); tinted(0);
+    for (int k = 0; k < 10; k++) { float a = k * (float)M_PI / 5, b = a + (float)M_PI / 5, y = 7.6f, ro = 2.9f, rm = 2.1f, ri = 1.1f, ca = cosf(a), sa = sinf(a), cb = cosf(b), sb = sinf(b); static const unsigned c[3] = { 0xff8fc8, 0xff9fd2, 0xffaed8 };
+        quad((const float[4][3]){ { ca * ro, y + sa * ro, .3f }, { cb * ro, y + sb * ro, .3f }, { cb * rm, y + sb * rm, 1.1f }, { ca * rm, y + sa * rm, 1.1f } }, T_W, rgb(c[k % 3]), 1, 1);
+        quad((const float[4][3]){ { ca * rm, y + sa * rm, 1.1f }, { cb * rm, y + sb * rm, 1.1f }, { cb * ri, y + sb * ri, .4f }, { ca * ri, y + sa * ri, .4f } }, T_W, rgb(c[(k + 1) % 3]), .92f, .92f);
+        quad((const float[4][3]){ { ca * ro, y + sa * ro, .3f }, { ca * ro * .9f, y + sa * ro * .9f, -.7f }, { cb * ro * .9f, y + sb * ro * .9f, -.7f }, { cb * ro, y + sb * ro, .3f } }, T_W, rgb(0xd99a5a), 1, 1); }
+}
+static void m_gumball(void)
+{
+    prism(6, 0, 0, 0, 4.4f, 3.6f, 1.4f, T_W, rgb(0xe03a4c), rgb(0xff6a78)); prism(6, 0, 1.4f, 0, 2.6f, 3.2f, 6.2f, T_W, rgb(0xff4f5e), (col){ 0 }); tbox(0, 3.f, 2.9f, 2.f, 2.4f, .8f, 1.8f, .7f, T_W, T_W, rgb(0xd5daea), WH, NB); prism(8, 0, 7.6f, 0, 3.7f, 3.7f, .9f, T_W, rgb(0xffd23c), (col){ 0 });
+    static const float r[4] = { 3.4f, 5.6f, 5.2f, 2.2f }, y[4] = { 8.4f, 11.2f, 14.8f, 17.6f }; static const unsigned c[7] = { 0xff6f91, 0x6fd0ff, 0xffdf6a, 0x8fe08a, 0xc8a0ff, 0xffa860, 0xe8f6ff };
+    for (int j = 0; j < 3; j++) for (int k = 0; k < 8; k++) { float a = k * (float)M_PI / 4, b = a + (float)M_PI / 4; quad((const float[4][3]){ { cosf(b) * r[j], y[j], sinf(b) * r[j] }, { cosf(a) * r[j], y[j], sinf(a) * r[j] }, { cosf(a) * r[j + 1], y[j + 1], sinf(a) * r[j + 1] }, { cosf(b) * r[j + 1], y[j + 1], sinf(b) * r[j + 1] } }, T_W, rgb(c[(k * 3 + j * 5) % 7]), .94f, 1); }
+    prism(6, 0, 17.4f, 0, 2.6f, 1.2f, 1.7f, T_W, rgb(0xff4f5e), rgb(0xffd23c));
+}
+
+/* ---- the moon base ---- */
+static void m_crystal(void) { static const float P[3][5] = { { 0, 0, .42f, 1.5f, .8f }, { .5f, .25f, .28f, .9f, .5f }, { -.45f, .2f, .3f, 1.1f, .55f } }; tinted(1); for (int k = 0; k < 3; k++) { prism(5, P[k][0], 0, P[k][1], P[k][2] * .8f, P[k][2], P[k][3], T_W, k ? mulc(WH, .9f) : WH, (col){ 0 }); prism(5, P[k][0], P[k][3], P[k][1], P[k][2], .02f, P[k][4], T_W, WH, (col){ 0 }); } }
+static void m_visitor(void) { tinted(1); tbox(0, .3f, 0, .5f, .6f, .36f, .34f, .28f, T_W, T_W, WH, WH, 0); tinted(0); for (int k = 0; k < 2; k++) box(k ? .14f : -.14f, 0, 0, .14f, .32f, .16f, rgb(0x5fb86a)); ball(6, 0, 1.12f, 0, .42f, .4f, T_W, rgb(0x8ff08a), rgb(0xb8ffae)); for (int k = 0; k < 2; k++) { float x = k ? .17f : -.17f; quad((const float[4][3]){ { x - .1f, 1.04f, .44f }, { x + .1f, 1.04f, .44f }, { x + .1f, 1.3f, .4f }, { x - .1f, 1.3f, .4f } }, T_W, rgb(0x1a1440), 1, 1); } box(0, 1.5f, 0, .07f, .3f, .07f, rgb(0x5fb86a)); box(0, 1.76f, 0, .2f, .2f, .2f, rgb(0xffe14d)); }
+static void m_solar(void) { box(0, 0, 0, .24f, 1.3f, .24f, rgb(0x8b90aa)); for (int k = 0; k < 2; k++) { float x = k ? 1.05f : -1.05f; quad((const float[4][3]){ { x - .95f, .7f, 1.1f }, { x + .95f, .7f, 1.1f }, { x + .95f, 2.1f, -.7f }, { x - .95f, 2.1f, -.7f } }, T_GLASS, rgb(0x5f8cff), 1, 1); quad((const float[4][3]){ { x + .95f, .6f, 1.f }, { x - .95f, .6f, 1.f }, { x - .95f, 2.f, -.8f }, { x + .95f, 2.f, -.8f } }, T_W, rgb(0x6f7492), 1, 1); } box(0, 1.2f, .1f, 4.f, .12f, .14f, rgb(0xe9edf6)); }
+static void m_rover(void)
+{
+    tinted(1); tbox(0, .7f, 0, 1.6f, .55f, 3.5f, 1.4f, 3.2f, T_W, T_W, WH, WH, 0); tinted(0); tbox(0, 1.25f, .5f, 1.3f, .8f, 1.5f, 1.f, 1.f, T_CARGL, T_W, rgb(0xffe9b0), WH, 0);
+    for (int k = 0; k < 6; k++) { float x = k & 1 ? .95f : -.95f, z = (k / 2 - 1) * 1.25f; tbox(x, 0, z, .36f, .8f, .8f, .36f, .5f, T_W, T_W, rgb(0x3a3f5c), rgb(0x5d6280), k & 1 ? NL : NR); }
+    box(0, 1.25f, -1.1f, .12f, 1.1f, .12f, rgb(0xd5daea)); prism(6, 0, 2.2f, -1.1f, .12f, .6f, .34f, T_W, WH, rgb(0xb9c0d4));
+}
+static void m_lander(void)
+{
+    for (int k = 0; k < 4; k++) { float s = k & 1 ? 1 : -1, z = k & 2 ? 1 : -1; tbox(s * 1.9f, 0, z * 1.9f, .9f, .2f, .9f, .8f, .8f, T_W, T_W, rgb(0xb9c0d4), rgb(0xe9edf6), 0); quad((const float[4][3]){ { s * 1.9f - .16f, .2f, z * 1.9f }, { s * 1.9f + .16f, .2f, z * 1.9f }, { s * 1.1f + .16f, 2.2f, z * 1.1f }, { s * 1.1f - .16f, 2.2f, z * 1.1f } }, T_W, rgb(0xd5daea), 1, 1); }
+    prism(8, 0, 1.2f, 0, 1.7f, 2.f, 1.5f, T_TILE, rgb(0xffc23c), rgb(0xffe08a)); tinted(1); prism(8, 0, 2.7f, 0, 1.6f, 1.1f, 1.7f, T_W, WH, WH); tinted(0); tbox(0, 3.f, 1.25f, .9f, .8f, .4f, .8f, .3f, T_CARGL, T_W, WH, WH, NB); prism(6, .5f, 4.4f, 0, .1f, .5f, .4f, T_W, WH, rgb(0xb9c0d4));
+}
+static void m_dish(void) { prism(6, 0, 0, 0, 1.5f, .8f, 1.3f, T_W, rgb(0x8b90aa), rgb(0xc9cddd)); box(0, 1.2f, 0, .5f, 1.6f, .5f, rgb(0xb9c0d4)); for (int k = 0; k < 10; k++) { float a = k * (float)M_PI / 5, b = a + (float)M_PI / 5, R = 2.9f; float p[2][3] = { { cosf(a) * R, 3.9f + sinf(a) * R * .72f, .9f - sinf(a) * R * .69f }, { cosf(b) * R, 3.9f + sinf(b) * R * .72f, .9f - sinf(b) * R * .69f } }, m[3] = { 0, 3.f, .1f }; quad((const float[4][3]){ { m[0], m[1], m[2] }, { p[0][0], p[0][1], p[0][2] }, { p[1][0], p[1][1], p[1][2] }, { p[1][0], p[1][1], p[1][2] } }, T_W, rgb(k & 1 ? 0xffffff : 0xe3e7f2), 1, .92f); quad((const float[4][3]){ { m[0], m[1], m[2] - .1f }, { p[1][0], p[1][1], p[1][2] }, { p[0][0], p[0][1], p[0][2] }, { p[0][0], p[0][1], p[0][2] } }, T_W, rgb(0x9aa0ba), 1, 1); } tbox(0, 3.f, .3f, .16f, 2.f, .16f, .16f, .16f, T_W, T_W, rgb(0xff5a5f), rgb(0xff5a5f), 0); tbox(0, 5.f, .3f, .5f, .4f, .5f, .3f, .3f, T_W, T_W, rgb(0xff5a5f), rgb(0xff8a90), 0); }
+static void m_dome(void)
+{
+    static const float r[4] = { 4.4f, 4.1f, 2.9f, .9f }, y[4] = { .6f, 2.4f, 4.4f, 5.4f }; prism(10, 0, 0, 0, 4.8f, 4.6f, .7f, T_W, rgb(0xd5daea), rgb(0xe9edf6));
+    for (int j = 0; j < 3; j++) for (int k = 0; k < 10; k++) { float a = k * (float)M_PI / 5, b = a + (float)M_PI / 5; tinted((k + j) & 1); quad((const float[4][3]){ { cosf(b) * r[j], y[j], sinf(b) * r[j] }, { cosf(a) * r[j], y[j], sinf(a) * r[j] }, { cosf(a) * r[j + 1], y[j + 1], sinf(a) * r[j + 1] }, { cosf(b) * r[j + 1], y[j + 1], sinf(b) * r[j + 1] } }, (k + j) & 1 ? T_W : T_CARGL, (k + j) & 1 ? WH : rgb(0xe8f6ff), .92f, 1); }
+    tinted(0); prism(6, 0, 5.4f, 0, .9f, .7f, .5f, T_W, rgb(0xff8a5c), rgb(0xffb08a)); tbox(0, 0, 4.7f, 2.2f, 2.3f, 1.8f, 1.8f, 1.8f, T_W, T_W, rgb(0xe9edf6), WH, NB); quad((const float[4][3]){ { -.7f, .1f, 5.62f }, { .7f, .1f, 5.62f }, { .6f, 1.8f, 5.62f }, { -.6f, 1.8f, 5.62f } }, T_W, rgb(0x3f4a78), 1, 1);
+}
+static void m_module(void)
+{
+    static const float R[3] = { 5.f, 4.4f, 3.6f }; for (int k = 0; k < 3; k++) { float y = k * 5.4f; tinted(1); prism(7, 0, y, 0, R[k], R[k], 4.4f, k & 1 ? T_RIB : T_FLAT, WH, (col){ 0 }); tinted(0); prism(7, 0, y + 4.4f, 0, R[k] * 1.08f, R[k] * .96f, 1.f, T_W, rgb(k == 1 ? 0xff8a5c : 0xd5daea), k == 2 ? rgb(0xf5f7fc) : rgb(0xe3e7f2)); }
+    prism(4, 0, 16.2f, 0, .22f, .06f, 4.f, T_W, rgb(0xff5a5f), (col){ 0 });
+}
+static void m_rocket(void)
+{
+    prism(6, 0, 0, 0, 5.4f, 5.f, .8f, T_W, rgb(0x6f7492), rgb(0x9da1b6)); prism(5, 0, .8f, 0, 1.5f, 1.1f, 1.8f, T_W, rgb(0x3a3f5c), (col){ 0 });
+    tinted(1); prism(7, 0, 2.6f, 0, 2.5f, 3.f, 5.f, T_W, WH, (col){ 0 }); tinted(0); prism(7, 0, 7.6f, 0, 3.f, 2.8f, 7.f, T_W, rgb(0xf5f7fc), (col){ 0 }); prism(7, 0, 14.6f, 0, 2.8f, 2.7f, 1.2f, T_W, rgb(0xffc23c), (col){ 0 }); prism(7, 0, 15.8f, 0, 2.7f, 1.8f, 3.2f, T_W, rgb(0xf5f7fc), (col){ 0 }); tinted(1); prism(7, 0, 19.f, 0, 1.8f, .1f, 3.6f, T_W, WH, (col){ 0 });
+    for (int k = 0; k < 4; k++) { float a = k * (float)M_PI / 2 + .5f, c = cosf(a), s = sinf(a), w = .22f; for (int q = 0; q < 2; q++) { float e = q ? w : -w; float v[4][3] = { { c * 2.6f - s * e, 6.8f, s * 2.6f + c * e }, { c * 2.4f - s * e, 2.8f, s * 2.4f + c * e }, { c * 4.9f - s * e, .9f, s * 4.9f + c * e }, { c * 4.7f - s * e, 3.4f, s * 4.7f + c * e } }, r[4][3]; for (int m = 0; m < 4; m++) memcpy(r[m], v[q ? m : 3 - m], 12); quad((const float (*)[3])r, T_W, WH, .9f, .9f); } }
+    tinted(0); for (int k = 0; k < 2; k++) { float y = k ? 12.2f : 9.4f; float v[4][3] = { { -.8f, y, 2.86f }, { .8f, y, 2.86f }, { .8f, y + 1.6f, 2.84f }, { -.8f, y + 1.6f, 2.84f } }; quad((const float (*)[3])v, T_CARGL, rgb(0xdff2ff), 1, 1); }
+}
+static void m_power(void) { tinted(1); prism(6, 0, .1f, 0, .12f, .85f, .85f, T_W, mulc(WH, .82f), (col){ 0 }); prism(6, 0, .95f, 0, .85f, .5f, .45f, T_W, WH, WH); tinted(0); }
+
 /* name, builder, hole radius it needs, points, half-width x and z, height */
 typedef struct { const char *name; void (*f)(void); float need; int pts; } model_t;
 static const model_t MODELS[] = {
@@ -169,5 +279,10 @@ static const model_t MODELS[] = {
     { "LIGHTHOUSE", m_lighthouse, 4.f, 40 }, { "CRANE", m_crane, 4.6f, 40 }, { "CABIN", m_cabin, 5.1f, 32 }, { "XMAS", m_xmas, 5.3f, 60 }, { "HOUSE", m_house, 5.5f, 34 }, { "VILLA", m_villa, 5.9f, 42 },
     { "CAFE", m_cafe, 5.7f, 38 }, { "SHOP", m_shop, 6.3f, 44 }, { "ARCADE", m_arcade, 6.2f, 46 }, { "APART", m_apart, 7.2f, 62 }, { "BRICK", m_brick, 7.5f, 72 }, { "OFFICE", m_office, 8.f, 84 },
     { "NEON", m_neon, 8.f, 90 }, { "TOWER", m_tower, 9.f, 110 }, { "SKY", m_sky, 9.2f, 130 }, { "WHEEL", m_wheel, 9.4f, 130 }, { "STADIUM", m_stadium, 13.f, 200 },
+    { "BALL", m_ball, .7f, 1 }, { "DOG", m_dog, .6f, 2 }, { "SCOOTER", m_scooter, .95f, 2 }, { "SLIDE", m_slide, 2.f, 6 }, { "POOL", m_pool, 4.3f, 18 }, { "BALLOON", m_balloon, 3.2f, 24 },
+    { "CACTUS", m_cactus, 1.3f, 3 }, { "BOULDER", m_boulder, 1.8f, 4 }, { "TUMBLE", m_tumble, .8f, 2 }, { "HAY", m_hay, 1.2f, 2 }, { "WAGON", m_wagon, 2.5f, 10 }, { "ADOBE", m_adobe, 5.4f, 34 }, { "SALOON", m_saloon, 6.2f, 46 }, { "WINDMILL", m_windmill, 3.9f, 36 }, { "MESA", m_mesa, 12.f, 180 },
+    { "LOLLY", m_lolly, 1.35f, 4 }, { "GUMDROP", m_gumdrop, .95f, 2 }, { "CANE", m_cane, 1.05f, 3 }, { "CUPCAKE", m_cupcake, 3.1f, 18 }, { "GINGER", m_ginger, 5.4f, 34 }, { "CAKE", m_cake, 7.2f, 76 }, { "DONUT", m_donut, 6.1f, 46 }, { "GUMBALL", m_gumball, 7.6f, 110 },
+    { "CRYSTAL", m_crystal, 1.f, 3 }, { "VISITOR", m_visitor, .6f, 2 }, { "SOLAR", m_solar, 2.1f, 6 }, { "ROVER", m_rover, 2.3f, 9 }, { "LANDER", m_lander, 3.4f, 20 }, { "DISH", m_dish, 3.5f, 22 }, { "DOME", m_dome, 5.6f, 36 }, { "MODULE", m_module, 6.6f, 74 }, { "ROCKET", m_rocket, 7.4f, 130 },
+    { "POWER", m_power, 99, 0 },            /* a power-up; not a thing in the city */
 };
 #define N_MODELS ((int)(sizeof MODELS / sizeof MODELS[0]))

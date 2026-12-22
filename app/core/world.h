@@ -9,25 +9,30 @@
 #define MAXMOVE  84
 #define CELLS    32                     /* 8 m cells for finding what is near */
 #define NHOLES   8
-enum { DOWNTOWN, BEACH, SNOW, NEON };
-enum { CLASSIC, BATTLE, SOLO, N_MODES };
-enum { GONE, STILL, MOVE, LEAN, FALL };
+enum { DOWNTOWN, BEACH, SNOW, NEON, CANYON, SWEETS, MOON };
+enum { CLASSIC, BATTLE, SOLO, RUSH, HUNT, ZEN, N_MODES };       /* from SOLO on the player is alone */
+enum { GONE, STILL, MOVE, LEAN, FALL, LOOSE };                  /* LOOSE: knocked free, sliding, rolling or in the air */
+enum { MAGNET, TURBO, GIANT, FREEZE, N_POWERS };
 enum { G_GRASS, G_PLAZA, G_LOT, G_SAND };
 
 typedef struct {
     float x, y, z, yaw, lx, lz, tilt, tv, vy, vx, vz;   /* lx, lz: which way it leans */
     uint32_t paint; int16_t next, cell; uint8_t model, state, hole, touched; float ghost;
+    float edge;                                         /* how far from its middle it pivots: its own edge, or the rim of a hole */
+    uint8_t free;                                       /* turns about its middle, not about the edge it stands on */
 } obj_t;
 typedef struct { int16_t o; uint8_t dir, walks; float speed, pace, scare, wait; } mover_t;
 typedef struct {
     float x, z, vx, vz, r, score, dx, dz;               /* dx, dz: where it is steering, length 0..1 */
     float back, dying, grow, spin, boost;               /* back: seconds until it returns */
-    float tx, tz, think, skill; int tgt, prey;
+    float tx, tz, think, skill, power_t; int tgt, prey, power;
     int alive, level, eaten, kills, skin, ai, by, rank;
     const char *name;
 } hole_t;
 typedef struct { float x, z, t; int pts, big; } pop_t;
 typedef struct { float x, y, z, vx, vy, vz, t, life, size; uint32_t c; } bit_t;
+typedef struct { float x, z, wait; int kind; } power_t;                /* lying in the road; wait: until it appears */
+#define N_PICKUPS 3
 
 static obj_t   ob[MAXOBJ]; static int n_ob;
 static mover_t mo[MAXMOVE]; static int n_mo;
@@ -35,12 +40,15 @@ static int16_t head[CELLS * CELLS];
 static hole_t  ho[NHOLES]; static int n_ho;
 static uint8_t mat[NB][NB][4];
 static pop_t   pop[8]; static bit_t bits[48]; static int pop_at, bit_at;
+static power_t pu[N_PICKUPS];
 static uint32_t rng;
 static struct {
     int mode, theme, playing, over, day; float left, t, total, gone;    /* total, gone: points in the city, eaten by the player */
     int count[N_MODELS];                /* eaten by the player this round */
     int feed_a, feed_b; float feed_t;   /* who ate whom, for the message line */
     int alive, shake_big; float level_up, hurt;
+    int combo, best_combo, grabbed, powers, rivals, n_loose; float combo_t, grav, bonus, bonus_t;  /* powers, rivals: settings; bonus: seconds just won */
+    int want, want_n, want_have, lists; float want_t;                       /* HUNT: which model, how many, lists done */
 } g;
 
 /* hole radius by level, and the points each level takes */
@@ -53,14 +61,19 @@ static float rnd(void) { return (float)(rand32() >> 8) * (1.f / 16777216.f); }
 static float span(float a, float b) { return a + (b - a) * rnd(); }
 static int   pick(int n) { return (int)(rnd() * (float)n) % n; }
 
+static const char *const POWER_NAME[N_POWERS] = { "MAGNET", "TURBO", "GIANT", "FREEZE" };
+static const uint32_t POWER_C[N_POWERS] = { 0xff4f6d, 0xffc41e, 0x57d65a, 0x5fd8ff };
 static const uint32_t CAR_C[8] = { 0xff5a5f, 0x3b9bff, 0xffc93c, 0xffffff, 0x57d08a, 0x5b6480, 0xff9a3c, 0xb98cff };
-static const uint32_t WALL_C[4][6] = {
+static const uint32_t WALL_C[N_CITIES][6] = {
     { 0xffe3c2, 0xffc9b0, 0xcfe6ff, 0xfff3c4, 0xd9f2d0, 0xf3d6f0 }, { 0xffd0c2, 0xfff0b8, 0xb8f0e6, 0xffffff, 0xffc6dc, 0xc9e4ff },
-    { 0xffd9c9, 0xe8d3bd, 0xd5e6f7, 0xffe9c4, 0xf5c9c9, 0xdfe6f2 }, { 0xc8b8ff, 0xffb0e4, 0xa8e8ff, 0xb8c0ff, 0xffd0f0, 0x9fd8ff } };
-static const uint32_t TALL_C[4][5] = {
+    { 0xffd9c9, 0xe8d3bd, 0xd5e6f7, 0xffe9c4, 0xf5c9c9, 0xdfe6f2 }, { 0xc8b8ff, 0xffb0e4, 0xa8e8ff, 0xb8c0ff, 0xffd0f0, 0x9fd8ff },
+    { 0xf0b888, 0xffd3a0, 0xe89a70, 0xfff0d8, 0xf5c890, 0xdfa07a }, { 0xffc0dc, 0xc8f0ff, 0xfff0b0, 0xd8c8ff, 0xc8f5d0, 0xffd8c0 }, { 0xff9a5c, 0x7fc8ff, 0xffffff, 0xffd76a, 0xc8b8ff, 0x8fe8d0 } };
+static const uint32_t TALL_C[N_CITIES][5] = {
     { 0xffffff, 0xdfeeff, 0xffe9d5, 0xd3e8e2, 0xf0dcd2 }, { 0xffffff, 0xffe0d0, 0xd0f5f0, 0xfff2c9, 0xe5ecff },
-    { 0xffffff, 0xd9e6f7, 0xf0dcd2, 0xe3ecf5, 0xcfdcf0 }, { 0xb8b0ff, 0xff9fe0, 0x9fe4ff, 0xd0a8ff, 0xa8b8ff } };
-static const uint32_t LEAF_C[4][3] = { { 0x62c04a, 0x7fd257, 0xf2a14a }, { 0x5fcb5a, 0x86dc66, 0x4fbf7a }, { 0xe4f0fb, 0xf5faff, 0xd3e5f6 }, { 0x4fd8b0, 0xb470ff, 0xff70c8 } };
+    { 0xffffff, 0xd9e6f7, 0xf0dcd2, 0xe3ecf5, 0xcfdcf0 }, { 0xb8b0ff, 0xff9fe0, 0x9fe4ff, 0xd0a8ff, 0xa8b8ff },
+    { 0xf5d0a8, 0xffe8c8, 0xe8a880, 0xf0c090, 0xffffff }, { 0xffffff, 0xffd0e4, 0xd0f0ff, 0xfff4c8, 0xe4d4ff }, { 0xffffff, 0xd8e4ff, 0xffd8c0, 0xc8f0e8, 0xe8e0ff } };
+static const uint32_t LEAF_C[N_CITIES][3] = { { 0x62c04a, 0x7fd257, 0xf2a14a }, { 0x5fcb5a, 0x86dc66, 0x4fbf7a }, { 0xe4f0fb, 0xf5faff, 0xd3e5f6 }, { 0x4fd8b0, 0xb470ff, 0xff70c8 },
+    { 0x9fc060, 0xb8d070, 0xe0b050 }, { 0xff5fa0, 0x5fc8ff, 0xffb830 }, { 0x7fe8ff, 0xc890ff, 0x80ffc8 } };
 
 /* ---- placing things ---- */
 static int cell_of(float x, float z) { return clampi((int)(z * .125f), 0, CELLS - 1) * CELLS + clampi((int)(x * .125f), 0, CELLS - 1); }
@@ -72,48 +85,71 @@ static void unlink_obj(int i)
     if (*p == i) *p = ob[i].next;
 }
 static float foot(int m) { return (MODEL[m].hx + MODEL[m].hz) * .5f; }
+static float mid_of(int m) { return MODEL[m].h * .5f; }
+static int   rolls(int m) { return m == M_BALL || m == M_TUMBLE || m == M_GUMDROP; }
+static int   squat(int m) { return MODEL[m].need > 3 && foot(m) > mid_of(m) * 1.2f; }        /* too wide to go over */
+static int   walker(int m) { return m == M_PERSON || m == M_VISITOR || m == M_DOG; }
+/* how much room it takes on the ground: a fallen one lies as long as it was tall */
+static float foot_of(const obj_t *o) { float f = foot(o->model); return o->free ? lerpf(f, maxf(f, mid_of(o->model)), fabs_(sine(o->tilt))) : f; }
 static int put(int m, float x, float z, float yaw, uint32_t paint)
 {
     obj_t *o;
     if (n_ob == MAXOBJ || x < .5f || z < .5f || x > MAP - .5f || z > MAP - .5f) return -1;
     o = &ob[n_ob];
-    *o = (obj_t){ .x = x, .z = z, .yaw = yaw, .lx = 1, .paint = paint, .model = (uint8_t)m, .state = STILL };
+    *o = (obj_t){ .x = x, .z = z, .yaw = yaw, .lx = 1, .paint = paint, .model = (uint8_t)m, .state = STILL, .edge = foot(m) };
     link_obj(n_ob);
     g.total += (float)MODEL[m].pts;
     return n_ob++;
 }
+static int alone(int mode) { return mode >= SOLO; }
 static uint32_t car_c(void) { return CAR_C[pick(8)]; }
 static uint32_t wall_c(void) { return WALL_C[g.theme][pick(6)]; }
 static uint32_t shirt(void) { static const uint32_t c[8] = { 0xff5a5f, 0x3b9bff, 0xffc93c, 0x57d08a, 0xff8fd0, 0xffffff, 0xb98cff, 0xff9a3c }; return c[pick(8)]; }
 static void tree(float x, float z)
 {
-    int m = g.theme == BEACH ? (pick(4) ? M_PALM : M_TREE) : g.theme == SNOW ? M_PINE : pick(5) ? M_TREE : M_PINE;
+    int m;
+    switch (g.theme) {
+    case BEACH: m = pick(4) ? M_PALM : M_TREE; break; case SNOW: m = M_PINE; break;
+    case CANYON: m = pick(3) ? M_CACTUS : M_BOULDER; if (m == M_BOULDER) { put(m, x, z, span(0, 6), 0xd89a6a); return; } break;
+    case SWEETS: m = pick(4) ? M_LOLLY : M_TREE; if (m == M_LOLLY) { put(m, x, z, span(-.4f, .4f), LEAF_C[SWEETS][pick(3)]); return; } put(m, x, z, 0, 0xffa8d0); return;
+    case MOON: m = pick(3) ? M_CRYSTAL : M_BOULDER; put(m, x, z, span(0, 6), m == M_CRYSTAL ? LEAF_C[MOON][pick(3)] : 0xc4c8d8); return;
+    default: m = pick(5) ? M_TREE : M_PINE; }
     put(m, x, z, span(0, 6), LEAF_C[g.theme][pick(3)]);
 }
 static void odds(float x, float z)          /* something small */
 {
-    static const uint8_t T[4][8] = {
-        { M_BIN, M_FLOWERS, M_HYDRANT, M_CONE, M_BUSH, M_CRATE, M_SIGN, M_BIN }, { M_FLOWERS, M_CRATE, M_BUSH, M_BIN, M_SIGN, M_BARREL, M_FLOWERS, M_CONE },
-        { M_SNOWMAN, M_GIFT, M_BIN, M_GIFT, M_CRATE, M_SNOWMAN, M_SIGN, M_CONE }, { M_BARREL, M_CRATE, M_SIGN, M_BIN, M_CONE, M_FLOWERS, M_BARREL, M_SIGN } };
+    static const uint8_t T[N_CITIES][8] = {
+        { M_BIN, M_FLOWERS, M_HYDRANT, M_CONE, M_BUSH, M_CRATE, M_SCOOTER, M_BALL }, { M_BALL, M_CRATE, M_BUSH, M_BIN, M_SIGN, M_BARREL, M_FLOWERS, M_SCOOTER },
+        { M_SNOWMAN, M_GIFT, M_BIN, M_GIFT, M_CRATE, M_SNOWMAN, M_SIGN, M_CONE }, { M_BARREL, M_CRATE, M_SCOOTER, M_BIN, M_CONE, M_FLOWERS, M_BARREL, M_SIGN },
+        { M_BARREL, M_HAY, M_CRATE, M_TUMBLE, M_BARREL, M_SIGN, M_HAY, M_TUMBLE }, { M_GUMDROP, M_GUMDROP, M_GIFT, M_FLOWERS, M_GUMDROP, M_BALL, M_CANE, M_GIFT },
+        { M_CRYSTAL, M_CRATE, M_BARREL, M_CONE, M_CRYSTAL, M_CRATE, M_BALL, M_SIGN } };
     int m = T[g.theme][pick(8)];
-    put(m, x, z, m == M_SIGN || m == M_BIN ? 0 : span(-.5f, .5f), shirt());
+    put(m, x, z, m == M_SIGN || m == M_BIN || m == M_CANE ? 0 : span(-.5f, .5f), shirt());
 }
-static void person(float x, float z) { put(M_PERSON, x, z, span(0, 6), shirt()); }
+static int lamp_kind(void) { return g.theme == SWEETS ? M_CANE : M_LAMP; }
+static const uint32_t DOG_C[4] = { 0xd9a062, 0xffffff, 0x8a6a5a, 0xf0c890 };
+static void person(float x, float z)
+{
+    if (g.theme == MOON && !pick(3)) { put(M_VISITOR, x, z, span(-.6f, .6f), 0xb98cff); return; }
+    put(M_PERSON, x, z, span(0, 6), shirt());
+    if (!pick(9)) put(M_DOG, x + 1.1f, z + .3f, span(0, 6), DOG_C[pick(4)]);
+}
 
 static void lot_home(float x, float z)
 {
-    int m = g.theme == SNOW ? (pick(3) ? M_CABIN : M_HOUSE) : pick(3) ? M_HOUSE : M_VILLA, s = pick(2) ? 1 : -1;
+    int m = g.theme == SNOW ? (pick(3) ? M_CABIN : M_HOUSE) : g.theme == CANYON ? (pick(4) ? M_ADOBE : M_HOUSE) : g.theme == SWEETS ? (pick(4) ? M_GINGER : M_VILLA) : g.theme == MOON ? M_DOME : pick(3) ? M_HOUSE : M_VILLA, s = pick(2) ? 1 : -1;
     put(m, x - s * 1.2f, z - 1.6f, 0, wall_c());
+    if (g.theme == MOON) { put(M_SOLAR, x + s * 5.6f, z - 4.6f, 0, 0); put(M_SOLAR, x + s * 5.8f, z - .6f, 0, 0); tree(x - s * 6.6f, z + 5.2f); odds(x + s * 3.4f, z + 5.6f); person(x, z + 6.4f); if (pick(2)) put(M_ROVER, x + s * 5.4f, z + 4.6f, PI / 2, car_c()); return; }
     tree(x + s * 6.f, z - 5.6f); tree(x + s * 6.2f, z + 1.4f + rnd());
     put(g.theme == SNOW ? M_FENCE : pick(2) ? M_HEDGE : M_FENCE, x - 4.9f, z + 6.8f, 0, 0xffffff);
     put(M_FENCE, x + 4.9f, z + 6.8f, 0, 0xffffff);
-    put(M_MAIL, x + 1.9f, z + 6.9f, 0, 0xffffff);
+    put(M_MAIL, x + 1.9f, z + 6.9f, 0, 0xffffff); if (!pick(4)) put(M_DOG, x + s * 4.2f, z + 5.4f, span(0, 6), DOG_C[pick(4)]);
     odds(x - s * 5.8f, z + 4.4f); if (pick(2)) put(M_BUSH, x + s * 3.6f, z + 4.2f, 0, 0xffffff);
     if (!pick(3)) person(x, z + 5);
 }
 static void lot_shop(float x, float z)
 {
-    int m = g.theme == NEON ? (pick(3) ? M_ARCADE : M_SHOP) : pick(2) ? M_SHOP : M_CAFE;
+    int m = g.theme == NEON ? (pick(3) ? M_ARCADE : M_SHOP) : g.theme == CANYON ? (pick(3) ? M_SALOON : M_SHOP) : g.theme == SWEETS ? (pick(3) ? M_DONUT : M_CAFE) : g.theme == MOON ? (pick(3) ? M_CAFE : M_ARCADE) : pick(2) ? M_SHOP : M_CAFE;
     put(m, x, z - 2.8f, 0, wall_c());
     for (int k = 0; k < 2; k++) put(M_TABLE, x - 4.6f + (float)k * 9.f, z + 4.4f + rnd(), 0, shirt());
     put(M_BIN, x - 6.9f, z + 2.4f, 0, 0); odds(x + 6.8f, z + 6.6f); odds(x - 6.6f, z + 6.8f); put(M_FLOWERS, x + .4f, z + 2.3f, 0, 0);
@@ -122,27 +158,39 @@ static void lot_shop(float x, float z)
 static void lot_tall(float x, float z, int rich)
 {
     int m = g.theme == NEON ? (rich ? (pick(2) ? M_SKY : M_NEON) : pick(2) ? M_NEON : M_BRICK) : rich ? (pick(2) ? M_TOWER : M_SKY) : pick(3) == 0 ? M_OFFICE : pick(2) ? M_BRICK : M_APART;
+    if (g.theme == CANYON) m = rich ? (pick(2) ? M_OFFICE : M_BRICK) : pick(3) ? M_BRICK : M_APART;
+    if (g.theme == SWEETS) m = rich ? (pick(3) ? M_GUMBALL : M_CAKE) : pick(3) ? M_CAKE : M_APART;
+    if (g.theme == MOON) m = rich ? (pick(3) ? M_MODULE : M_ROCKET) : pick(4) ? M_MODULE : M_TOWER;
     put(m, x, z - .8f, 0, TALL_C[g.theme][pick(5)]);
-    for (int k = 0; k < 2; k++) put(M_BUSH, x - 3.f + (float)k * 6.f, z + 6.7f, 0, 0);
+    for (int k = 0; k < 2; k++) put(g.theme == MOON ? M_CRYSTAL : g.theme == SWEETS ? M_GUMDROP : M_BUSH, x - 3.f + (float)k * 6.f, z + 6.7f, 0, g.theme == MOON ? 0x7fe8ff : 0xff7fb8);
     put(M_BENCH, x, z + 6.8f, 0, 0); odds(x - 7.f, z + 6.6f); odds(x + 7.1f, z + 6.4f); if (pick(2)) person(x + span(-2, 2), z + 7.6f);
 }
 static void lot_park(float x, float z)
 {
     static const float T[6][2] = { { -5, -5 }, { 5.4f, -4.4f }, { -5.6f, 3.8f }, { 4.6f, 5.2f }, { 0, -6.2f }, { 6.6f, .4f } };
     for (int k = 0; k < 6; k++) if (k < 4 || pick(2)) tree(x + T[k][0] + span(-.7f, .7f), z + T[k][1] + span(-.7f, .7f));
+    {   /* a park's one big thing */
+        int q = pick(5);
+        if (g.theme == MOON) { put(q < 2 ? M_LANDER : q < 4 ? M_DISH : M_ROVER, x + .4f, z - .6f, span(-.5f, .5f), car_c()); for (int k = 0; k < 3; k++) put(M_CRYSTAL, x - 3.f + (float)k * 3.f, z + 5.4f, span(0, 6), LEAF_C[MOON][k]); person(x + 3, z + 3.4f); return; }
+        if (g.theme == CANYON && q < 3) { put(M_WAGON, x + .4f, z - .2f, span(-.6f, .6f), 0); for (int k = 0; k < 3; k++) put(k & 1 ? M_TUMBLE : M_HAY, x - 3.f + (float)k * 2.6f, z + 4.6f, 0, 0); person(x + 3, z + 2.4f); return; }
+        if (g.theme == SWEETS && q < 3) { put(M_CUPCAKE, x + .4f, z - .4f, 0, shirt()); for (int k = 0; k < 4; k++) put(M_GUMDROP, x - 4.f + (float)k * 2.5f, z + 4.8f, 0, shirt()); person(x + 3.6f, z + 2.6f); return; }
+        if (q == 0) { put(M_BALLOON, x, z - .4f, span(0, 1), shirt()); person(x + 2.6f, z + 3.4f); person(x - 2.4f, z + 3.f); odds(x - 1.2f, z + 6.4f); return; }
+        if (q == 1) { put(M_SLIDE, x - 1.4f, z, 0, shirt()); put(M_BALL, x + 1.8f, z + 1.4f, 0, 0); put(M_BENCH, x + 2.6f, z - 1.6f, 0, 0); person(x + .8f, z + 3.4f); person(x + 3, z + 2.4f); odds(x - 1.2f, z + 6.4f); return; }
+        if (q == 2 && g.theme != SNOW) { put(M_POOL, x, z - .4f, 0, shirt()); person(x - 2, z + 3.4f); person(x + 2.4f, z + 3.2f); put(M_BALL, x + 4.4f, z + 2.4f, 0, 0); odds(x - 1.2f, z + 6.4f); return; }
+    }
     put(M_BENCH, x - 1.6f, z + 1.f, 0, 0); put(M_BUSH, x + 1.6f, z - 1.8f, 0, 0); put(M_FLOWERS, x + 1.2f, z + 1.4f, 0, 0); put(M_FLOWERS, x - 2.2f, z - 2.4f, 0, 0);
     odds(x - 1.2f, z + 6.4f); person(x + .6f, z + 3.6f); if (pick(2)) person(x - 3, z - .6f);
 }
 static void lot_cars(float x, float z)
 {
     for (int s = 0; s < 2; s++) for (int k = 0; k < 5; k++)
-        if (pick(10) < 7) { int v = !pick(4); put(v ? M_VAN : M_CAR, x - 5.9f + (float)k * 2.95f, z + (s ? 4.9f : -4.9f), s ? PI : 0, car_c()); }
-    odds(x - 7.4f, z); put(M_LAMP, x + 7.5f, z - .5f, -PI / 2, 0); put(M_CONE, x + 1.f, z + .4f, 0, 0); if (pick(2)) person(x + 3.f, z);
+        if (pick(10) < 7) { int v = !pick(4); put(g.theme == MOON ? M_ROVER : v ? M_VAN : M_CAR, x - 5.9f + (float)k * 2.95f, z + (s ? 4.9f : -4.9f), s ? PI : 0, car_c()); }
+    odds(x - 7.4f, z); put(lamp_kind(), x + 7.5f, z - .5f, -PI / 2, 0); put(M_CONE, x + 1.f, z + .4f, 0, 0); if (pick(2)) person(x + 3.f, z);
 }
 static void lot_square(float x, float z)
 {
-    put(g.theme != SNOW && pick(2) ? M_FOUNTAIN : M_STATUE, x, z - 1.f, 0, 0);
-    for (int k = 0; k < 2; k++) { float s = k ? 5.4f : -5.4f; put(M_BENCH, x + s, z - 1, k ? -PI / 2 : PI / 2, 0); put(M_FLOWERS, x + s, z + 4.6f, 0, 0); put(M_LAMP, x + s * 1.2f, z - 6.4f, 0, 0); }
+    put(g.theme == MOON ? M_LANDER : g.theme == SWEETS && pick(2) ? M_CUPCAKE : g.theme != SNOW && g.theme != CANYON && pick(2) ? M_FOUNTAIN : M_STATUE, x, z - 1.f, 0, shirt());
+    for (int k = 0; k < 2; k++) { float s = k ? 5.4f : -5.4f; put(M_BENCH, x + s, z - 1, k ? -PI / 2 : PI / 2, 0); put(M_FLOWERS, x + s, z + 4.6f, 0, 0); put(lamp_kind(), x + s * 1.2f, z - 6.4f, 0, 0); }
     put(M_KIOSK, x, z + 5.6f, 0, shirt()); for (int k = 0; k < 3; k++) person(x + span(-5, 5), z + 3.f + rnd()); odds(x - 3.2f, z - 6);
 }
 static void lot_sand(float x, float z)
@@ -170,22 +218,26 @@ static void block(int bx, int bz)
     int edge = bx == 0 || bz == 0 || bx == NB - 1 || bz == NB - 1, mid = bx >= 2 && bx <= 3 && bz >= 2 && bz <= 3;
     int land = bx == 1 && bz == 1 ? 1 : bx == 4 && bz == 4 ? 2 : bx == 4 && bz == 1 ? 3 : 0;
     if (land == 1) {                        /* the stadium, or the great tree */
-        for (int k = 0; k < 4; k++) mat[bz][bx][k] = g.theme == SNOW ? G_PLAZA : G_GRASS;
+        for (int k = 0; k < 4; k++) mat[bz][bx][k] = g.theme == SNOW || g.theme == SWEETS ? G_PLAZA : G_GRASS;
         if (g.theme == SNOW) { put(M_XMAS, cx, cz - 2, 0, 0); for (int k = 0; k < 12; k++) { float a = (float)k * PI / 6; put(M_GIFT, cx + cosine(a) * span(6.5f, 9), cz - 2 + sine(a) * span(6.5f, 9), span(0, 1), shirt()); } for (int k = 0; k < 7; k++) person(cx + span(-13, 13), cz + span(8, 13)); for (int k = 0; k < 4; k++) put(M_BENCH, cx - 10.5f + (float)k * 7, cz + 14, 0, 0); }
+        else if (g.theme == CANYON) { put(M_MESA, cx, cz - 1, 0, 0); for (int k = 0; k < 8; k++) { put(k & 1 ? M_TUMBLE : M_CACTUS, cx - 13 + (float)k * 3.6f, cz + 13.4f, span(0, 6), 0); if (k & 1) person(cx - 12 + (float)k * 3.4f, cz + 15); } }
+        else if (g.theme == SWEETS) { put(M_GUMBALL, cx, cz - 3, 0, 0); for (int k = 0; k < 14; k++) { float a = (float)k * PI / 7; put(k & 1 ? M_GUMDROP : M_CANE, cx + cosine(a) * 9.4f, cz - 3 + sine(a) * 8.4f, 0, shirt()); } for (int k = 0; k < 2; k++) put(M_CUPCAKE, cx + (k ? 9.f : -9.f), cz + 10, 0, shirt()); for (int k = 0; k < 6; k++) person(cx + span(-12, 12), cz + span(7, 13.6f)); }
+        else if (g.theme == MOON) { put(M_ROCKET, cx, cz - 3, 0, 0xff5a5f); for (int k = 0; k < 10; k++) { float a = (float)k * PI / 5; put(k & 1 ? M_BARREL : M_CONE, cx + cosine(a) * 8.6f, cz - 3 + sine(a) * 8, 0, 0); } put(M_TRUCK, cx + 9, cz + 9.6f, PI / 2, 0xffffff); put(M_ROVER, cx - 9, cz + 9.4f, PI / 2, 0xffc93c); for (int k = 0; k < 6; k++) person(cx + span(-12, 12), cz + span(7, 13.6f)); }
         else { put(M_STADIUM, cx, cz, 0, 0); for (int k = 0; k < 6; k++) { person(cx - 13 + (float)k * 5.2f, cz + 14.2f); if (k & 1) put(M_FLOWERS, cx - 12 + (float)k * 5, cz - 14.4f, 0, 0); } }
         for (int k = 0; k < 4; k++) tree(cx + (k & 1 ? 14.f : -14.f), cz + (k & 2 ? 13.6f : -13.6f));
         return;
     }
     if (land == 2) {                        /* the fair */
         for (int k = 0; k < 4; k++) mat[bz][bx][k] = G_PLAZA;
+        if (g.theme == MOON) { for (int k = 0; k < 3; k++) put(M_DISH, cx - 9.6f + (float)k * 9.6f, cz - 9, 0, 0); put(M_DOME, cx, cz - .4f, 0, 0x7fc8ff); for (int k = 0; k < 8; k++) put(M_SOLAR, cx - 11.4f + (float)(k & 3) * 7.6f, cz + 8 + (float)(k >> 2) * 4.6f, 0, 0); for (int k = 0; k < 6; k++) person(cx + span(-13, 13), cz + 5.4f); return; }
         put(M_WHEEL, cx, cz - 7, 0, 0);
         for (int k = 0; k < 4; k++) { put(M_KIOSK, cx - 11.4f + (float)k * 7.6f, cz + 4, 0, shirt()); put(M_TABLE, cx - 11.f + (float)k * 7.4f, cz + 10.4f, 0, shirt()); person(cx + span(-13, 13), cz + 7); person(cx + span(-13, 13), cz + 13.6f); }
-        for (int k = 0; k < 2; k++) { put(M_LAMP, cx + (k ? 13.f : -13.f), cz - 12, 0, 0); put(M_FLOWERS, cx + (k ? 9.f : -9.f), cz + .4f, 0, 0); tree(cx + (k ? 13.f : -13.f), cz - 5); }
+        for (int k = 0; k < 2; k++) { put(lamp_kind(), cx + (k ? 13.f : -13.f), cz - 12, 0, 0); put(M_FLOWERS, cx + (k ? 9.f : -9.f), cz + .4f, 0, 0); tree(cx + (k ? 13.f : -13.f), cz - 5); }
         return;
     }
     if (land == 3 && g.theme != NEON) {     /* the lighthouse, or the water tank */
         for (int k = 0; k < 4; k++) mat[bz][bx][k] = g.theme == BEACH ? G_SAND : G_GRASS;
-        put(g.theme == BEACH ? M_LIGHTHOUSE : M_TANK, cx, cz - 2, 0, 0);
+        put(g.theme == BEACH ? M_LIGHTHOUSE : g.theme == CANYON ? M_WINDMILL : g.theme == SWEETS ? M_CAKE : g.theme == MOON ? M_LANDER : M_TANK, cx, cz - 2, 0, 0xffffff); if (g.theme == CANYON) { put(M_TANK, cx + 6.4f, cz + 3, 0, 0); for (int k = 0; k < 4; k++) put(M_HAY, cx - 5.4f + (float)k * 2.4f, cz + 4.4f, 0, 0); }
         for (int k = 0; k < 9; k++) { float a = (float)k * 2 * PI / 9 + .3f; tree(cx + cosine(a) * 11.5f, cz + sine(a) * 11.5f); if (k & 1) put(M_BENCH, cx + cosine(a) * 7.5f, cz + sine(a) * 7.5f, 0, 0); else person(cx + cosine(a) * 7, cz + sine(a) * 7); }
         return;
     }
@@ -214,21 +266,22 @@ static void add_mover(int m, float x, float z, int dir, float speed, uint32_t pa
 {
     int o; if (n_mo == MAXMOVE) return;
     o = put(m, x, z, 0, paint); if (o < 0) return;
-    ob[o].state = MOVE; mo[n_mo++] = (mover_t){ .o = (int16_t)o, .dir = (uint8_t)dir, .walks = m == M_PERSON, .speed = speed, .pace = speed };
+    ob[o].state = MOVE; mo[n_mo++] = (mover_t){ .o = (int16_t)o, .dir = (uint8_t)dir, .walks = (uint8_t)walker(m), .speed = speed, .pace = speed };
 }
 /* dir: 0 right, 1 down, 2 left, 3 up; cars keep right */
 static const float DX[4] = { 1, 0, -1, 0 }, DZ[4] = { 0, 1, 0, -1 };
 static void build_city(int theme, uint32_t seed)
 {
     rng = seed ? seed : 1; for (int i = 0; i < 8; i++) rand32();
-    n_ob = n_mo = 0; g.theme = theme; g.total = 0;
+    n_ob = n_mo = 0; g.theme = theme; g.total = 0; g.grav = theme == MOON ? .4f : 1;
     for (int i = 0; i < CELLS * CELLS; i++) head[i] = -1;
     for (int z = 0; z < NB; z++) for (int x = 0; x < NB; x++) block(x, z);
     for (int a = 0; a <= NB; a++) for (int b = 0; b < NB; b++) for (int v = 0; v < 2; v++) {   /* street furniture, one stretch of road at a time */
         float mid = (float)a * BLOCK + 4, s = (float)b * BLOCK + ROAD; int o = pick(6);
         #define ROADSIDE(m, along, off, yaw, c) (v ? put(m, mid + (off), s + (along), (yaw), c) : put(m, s + (along), mid + (off), (yaw) - PI / 2, c))
-        ROADSIDE(M_LAMP, 5.f, 3.4f, -PI / 2, 0); ROADSIDE(M_LAMP, 25.f, -3.4f, PI / 2, 0);
-        ROADSIDE(M_LIGHT, .6f, -3.3f, PI / 2, 0);
+        int lamp = lamp_kind();
+        ROADSIDE(lamp, 5.f, 3.4f, -PI / 2, 0); ROADSIDE(lamp, 25.f, -3.4f, PI / 2, 0);
+        if (theme != CANYON) ROADSIDE(M_LIGHT, .6f, -3.3f, PI / 2, 0); else if (pick(2)) ROADSIDE(M_TUMBLE, 9.f, 1.f, 0, 0);
         if (o == 0) ROADSIDE(M_HYDRANT, 14.f, 3.3f, 0, 0);
         if (o == 1) ROADSIDE(M_BIN, 12.f, -3.3f, 0, 0);
         if (o == 2 && !v) put(M_STOP, s + 15, mid - 3.f, 0, 0);
@@ -238,12 +291,14 @@ static void build_city(int theme, uint32_t seed)
     }
     for (int k = 0; k < 30; k++) {
         int v = k & 1, a = pick(NB + 1), d = v ? (pick(2) ? 1 : 3) : (pick(2) ? 0 : 2), m = k < 4 ? M_BUS : k < 7 ? M_TRUCK : k < 11 ? M_VAN : M_CAR;
+        if (theme == MOON && m != M_TRUCK) m = M_ROVER; if (theme == CANYON && m == M_BUS) m = M_WAGON;
         float mid = (float)a * BLOCK + 4, s = span(12, MAP - 12), side = 1.75f * (v ? (d == 1 ? -1.f : 1.f) : (d == 0 ? 1.f : -1.f));
-        add_mover(m, v ? mid + side : s, v ? s : mid + side, d, m == M_BUS || m == M_TRUCK ? 5.f : span(6, 8.5f), car_c());
+        add_mover(m, v ? mid + side : s, v ? s : mid + side, d, m == M_BUS || m == M_TRUCK ? 5.f : m == M_WAGON ? 3.2f : span(6, 8.5f), car_c());
     }
     for (int k = 0; k < 50; k++) {
         int v = k & 1, a = pick(NB + 1), d = v ? (pick(2) ? 1 : 3) : (pick(2) ? 0 : 2); float mid = (float)a * BLOCK + 4 + (pick(2) ? 3.f : -3.f), s = span(6, MAP - 6);
-        add_mover(M_PERSON, v ? mid : s, v ? s : mid, d, span(1.1f, 1.9f), shirt());
+        { int m = k % 8 == 5 ? M_DOG : theme == MOON && k % 3 == 1 ? M_VISITOR : M_PERSON;
+          add_mover(m, v ? mid : s, v ? s : mid, d, m == M_DOG ? span(1.8f, 2.8f) : span(1.1f, 1.9f), m == M_DOG ? DOG_C[pick(4)] : m == M_VISITOR ? 0xb98cff : shirt()); }
     }
 }
 
@@ -254,7 +309,7 @@ static void puff(float x, float z, float r, int n, uint32_t c)
 }
 
 /* ---- holes ---- */
-static float speed_of(const hole_t *h) { return 6.4f + h->r * .95f; }
+static float speed_of(const hole_t *h) { return (6.4f + h->r * .95f) * (h->power == TURBO ? 1.5f : 1); }
 static int level_for(float score) { int l = 0; while (l + 1 < LEVELS && score >= (float)LEVEL_P[l + 1]) l++; return l; }
 static void give(int i, float pts)
 {
@@ -272,7 +327,7 @@ static void spawn(int i, int far_from_all)
         if (d > best) { best = d; bx = x; bz = z; }
         if (!far_from_all) break;
     }
-    h->x = clampf(bx, 5, MAP - 5); h->z = clampf(bz, 5, MAP - 5); h->vx = h->vz = h->dx = h->dz = 0; h->alive = 1; h->dying = 0; h->back = 0; h->tgt = h->prey = -1; h->think = rnd() * .3f; h->r = .1f; h->boost = 1.5f;
+    h->x = clampf(bx, 5, MAP - 5); h->z = clampf(bz, 5, MAP - 5); h->vx = h->vz = h->dx = h->dz = 0; h->alive = 1; h->dying = 0; h->back = 0; h->tgt = h->prey = -1; h->think = rnd() * .3f; h->r = .1f; h->boost = 1.5f; h->power = -1; h->power_t = 0;
 }
 static void eat_hole(int a, int b)              /* a eats b */
 {
@@ -285,6 +340,9 @@ static void eat_hole(int a, int b)              /* a eats b */
     if (!b) g.hurt = 1;
     puff(v->x, v->z, h->r * .8f, 14, 0xffffff);
 }
+static void win_time(float s) { float was = g.left; g.left = minf(g.mode == RUSH ? 40 : 99, g.left + s); g.bonus = (g.bonus_t > .8f ? g.bonus : 0) + g.left - was; g.bonus_t = 1.2f; }
+static void next_want(void);
+static void jolt(float x, float z, float reach, float hit, int except);
 static void swallow(int i)
 {
     obj_t *o = &ob[i]; int pts = MODEL[o->model].pts, big = MODEL[o->model].need > 5; hole_t *h = &ho[o->hole];
@@ -293,38 +351,94 @@ static void swallow(int i)
     if (!o->hole && g.playing) {
         pop_t *p = &pop[(pop_at + 7) % 8];
         g.gone += (float)pts; g.count[o->model]++;
+        g.combo++; g.combo_t = 1.1f; g.best_combo = maxi(g.best_combo, g.combo);
+        if (g.combo >= 10 && g.combo % 10 == 0) give(0, (float)mini(10, g.combo / 10));        /* a long run is worth a little more */
+        if (g.mode == RUSH) win_time((.6f + .2f * minf(4, root((float)pts))) * 60 / (60 + g.t * (1 + g.t / 60)));
+        if (g.mode == HUNT && o->model == g.want && ++g.want_have >= g.want_n) { g.lists++; give(0, 5 + 3 * (float)g.lists); win_time(14 / (1 + .25f * (float)g.lists)); next_want(); }
         if (p->t < .22f && !big && !p->big && p->pts) { p->pts += pts; p->t = minf(p->t, .06f); }        /* small bites add up into one number */
         else { pop[pop_at] = (pop_t){ h->x + span(-.3f, .3f) * h->r, h->z, 0, pts, big }; pop_at = (pop_at + 1) % 8; }
     }
+    if (big && g.n_loose < 24) jolt(h->x, h->z, h->r + 7, 1.6f + MODEL[o->model].need * .14f, i);
     if (big) { puff(h->x, h->z, h->r, 10, mixhex(o->paint ? o->paint : 0xffffff, 0xffffff, .4f)); if (!o->hole) g.shake_big = 10; }
 }
 
+
+/* ---- bodies ----
+ * Standing things rock and topple about the edge of their base like a real block: pushed less
+ * than half their width they fall back, more and they go over. Once free they fly, slide, roll
+ * and bounce as boxes (or balls), turning about their middle. (lx, lz) is the way they turn. */
+#define MAXLOOSE 36
+static void set_free(obj_t *o)                          /* from turning about an edge to about the middle, without a jump */
+{
+    float f, hc, s, c;
+    if (o->free) return;
+    f = o->edge; hc = mid_of(o->model); s = sine(o->tilt); c = cosine(o->tilt);
+    o->x += o->lx * (f * (1 - c) + hc * s); o->z += o->lz * (f * (1 - c) + hc * s); o->y += f * s + hc * c - hc; o->free = 1;
+}
+static float rest_y(const obj_t *o)                     /* how high it lies, turned as it is */
+{
+    float hc = mid_of(o->model); if (rolls(o->model)) return 0;
+    return foot(o->model) * fabs_(sine(o->tilt)) + hc * fabs_(cosine(o->tilt)) - hc;
+}
+static void relink(int i) { int c = cell_of(ob[i].x, ob[i].z); if (c != ob[i].cell) { unlink_obj(i); link_obj(i); } }
+static void aim(obj_t *o, float dx, float dz) { float l = root(dx * dx + dz * dz); if (l > .001f) { o->lx = dx / l; o->lz = dz / l; } }
+static int  set_loose(int i, float vx, float vy, float vz)
+{
+    obj_t *o = &ob[i];
+    if (o->state == GONE || o->state == FALL || (o->state != LOOSE && g.n_loose >= MAXLOOSE)) return 0;
+    if (o->state != LOOSE) { set_free(o); if (fabs_(o->tilt) < .01f) aim(o, vx, vz); o->state = LOOSE; g.n_loose++; }
+    o->vx = vx; o->vy = maxf(o->vy, vy); o->vz = vz;
+    return 1;
+}
+/* Something heavy landed: the ground jumps. Light things hop, thin ones rock or go over, people run. */
+static void jolt(float x, float z, float reach, float hit, int except)
+{
+    int c0 = clampi((int)((x - reach) * .125f), 0, CELLS - 1), c1 = clampi((int)((x + reach) * .125f), 0, CELLS - 1), d0 = clampi((int)((z - reach) * .125f), 0, CELLS - 1), d1 = clampi((int)((z + reach) * .125f), 0, CELLS - 1);
+    for (int cz = d0; cz <= d1; cz++) for (int cx = c0; cx <= c1; cx++) for (int i = head[cz * CELLS + cx], n; i >= 0; i = n) {
+        obj_t *o = &ob[i]; const model_t *m = &MODEL[o->model]; float dx = o->x - x, dz = o->z - z, d = root(dx * dx + dz * dz), k = hit * (1 - d / reach);
+        n = o->next;
+        if (i == except || k <= 0 || m->need > 3 || (o->state != STILL && o->state != LEAN)) continue;
+        if (d > .01f) { dx /= d; dz /= d; } else dx = 1;
+        if (m->need < 1.3f && m->h < 2.2f) set_loose(i, dx * k * 1.6f, k * 2.4f, dz * k * 1.6f), o->tv = rnd() < .5f ? k * 1.2f : 0;
+        else if (!o->free) { if (o->state == STILL) { o->lx = dx; o->lz = dz; } o->state = LEAN; o->tv += k * (m->h > foot(o->model) * 5 ? .85f : .4f); }
+    }
+}
 static void near_hole(int hi)
 {
-    hole_t *h = &ho[hi]; float reach = h->r + 9.f;
+    hole_t *h = &ho[hi]; float pull = h->power == MAGNET ? h->r * 1.7f + 4 : 0, reach = h->r + maxf(9.f, pull);
     int c0 = clampi((int)((h->x - reach) * .125f), 0, CELLS - 1), c1 = clampi((int)((h->x + reach) * .125f), 0, CELLS - 1), d0 = clampi((int)((h->z - reach) * .125f), 0, CELLS - 1), d1 = clampi((int)((h->z + reach) * .125f), 0, CELLS - 1);
     for (int cz = d0; cz <= d1; cz++) for (int cx = c0; cx <= c1; cx++)
         for (int i = head[cz * CELLS + cx]; i >= 0; i = ob[i].next) {
-            obj_t *o = &ob[i]; const model_t *m = &MODEL[o->model]; float dx, dz, d, f = foot(o->model);
+            obj_t *o = &ob[i]; const model_t *m = &MODEL[o->model]; float dx, dz, d, f;
             if (o->state == FALL) continue;
-            dx = h->x - o->x; dz = h->z - o->z; d = root(dx * dx + dz * dz);
-            if (d > h->r + f) continue;
+            dx = h->x - o->x; dz = h->z - o->z; d = root(dx * dx + dz * dz); f = foot_of(o);
+            if (d > h->r + f) {
+                if (d < h->r + pull && h->r >= m->need && m->need < 3 && d > .01f && set_loose(i, o->vx, 0, o->vz)) {      /* the magnet drags it in */
+                    float k = (22 + h->r * 5) * STEP; if (rolls(o->model)) aim(o, dx, dz); o->vx = lerpf(o->vx, h->vx * .6f, .06f) + dx / d * k; o->vz = lerpf(o->vz, h->vz * .6f, .06f) + dz / d * k;
+                }
+                continue;
+            }
             if (d > .01f) { dx /= d; dz /= d; } else { dx = 1; dz = 0; }
             if (h->r >= m->need) {
-                if (d < h->r * .9f - .1f * minf(f, h->r) || o->tilt > .75f) {
-                    if (o->state == MOVE || o->tilt < .02f) { o->lx = dx; o->lz = dz; }
-                    o->state = FALL; o->hole = (uint8_t)hi; o->vy = -1.f; o->tv = maxf(o->tv, .25f) + 1.1f / (1 + m->h * .22f); o->vx = h->vx * .5f; o->vz = h->vz * .5f;
-                } else if (d < h->r + f * .4f) {        /* over the edge: tips in, slides */
+                if (d < h->r * .9f - .1f * minf(f, h->r) || (!o->free && o->tilt > .75f && d < h->r + f * .4f)) {      /* nothing under its middle: down it goes */
+                    float push = 1.1f / (1 + m->h * .22f);
+                    if (o->state == MOVE || (!o->free && o->tilt < .02f)) { o->lx = dx; o->lz = dz; }
+                    if (o->state == LOOSE) g.n_loose--;
+                    if (!o->free) { o->vx = h->vx * .35f + o->lx * o->tv * m->h * .2f; o->vz = h->vz * .35f + o->lz * o->tv * m->h * .2f; }
+                    set_free(o);
+                    o->state = FALL; o->hole = (uint8_t)hi; o->vy = minf(o->vy, 0) - 1.f; o->tv = (o->tv < 0 ? minf(o->tv, -.25f) - push : maxf(o->tv, .25f) + push);
+                } else if (d < h->r + f * .4f) {        /* over the edge: its weight tips it in */
                     float over = 1 - clampf((d - h->r * .8f) / (h->r * .2f + f * .4f), 0, 1);
+                    if (o->free) { if (o->state != LOOSE) set_loose(i, 0, 0, 0); if (o->state == LOOSE) { o->vx += dx * (6 + 14 * over) * STEP; o->vz += dz * (6 + 14 * over) * STEP; } continue; }
                     if (o->state != LEAN) { o->lx = dx; o->lz = dz; o->state = LEAN; }
-                    o->lx = lerpf(o->lx, dx, .2f); o->lz = lerpf(o->lz, dz, .2f);
-                    { float l = root(o->lx * o->lx + o->lz * o->lz); if (l > .01f) { o->lx /= l; o->lz /= l; } }
-                    o->tv += (1.5f + 9.f * over) / (1 + m->h * .1f) * STEP * 3; o->touched = 1;
+                    o->edge = lerpf(o->edge, clampf(d - h->r, 0, f), o->tilt < .02f ? 1 : .2f);
+                    o->lx = lerpf(o->lx, dx, .2f); o->lz = lerpf(o->lz, dz, .2f); aim(o, o->lx, o->lz);
+                    o->tv += ((1.5f + 9.f * over) * 3 / (1 + m->h * .1f) + 11.f * g.grav / (1 + m->h * .4f) * sine(maxf(0, o->tilt))) * STEP; o->touched = 1;
                     o->x += dx * (1 + 5 * over) * STEP; o->z += dz * (1 + 5 * over) * STEP;
                 }
-            } else if (d < h->r + f * .55f && o->state != MOVE) {   /* too big yet: it shudders */
+            } else if (!o->free && d < h->r + f * .55f && o->state != MOVE) {   /* too big yet: it shudders */
                 if (o->state != LEAN) { o->lx = dx; o->lz = dz; o->state = LEAN; }
-                o->tv += (.055f + .02f * sine(g.t * 38) - o->tilt) * 60 * STEP; o->tv *= .8f; o->touched = 1;
+                if (o->tilt < .3f) { o->tv += (.055f + .02f * sine(g.t * 38) - o->tilt) * 60 * STEP; o->tv *= .8f; o->touched = 1; }
             }
         }
 }
@@ -332,19 +446,116 @@ static void step_objects(void)
 {
     for (int i = 0; i < n_ob; i++) {
         obj_t *o = &ob[i]; const model_t *m = &MODEL[o->model];
+        if (o->state == STILL || o->state == MOVE || o->state == GONE) continue;
         if (o->state == LEAN) {
-            if (o->touched != 1) { o->tv += (-o->tilt * 70) * STEP; o->tv *= .92f; if (fabs_(o->tilt) < .01f && fabs_(o->tv) < .05f) { o->tilt = o->tv = 0; o->state = STILL; } }
-            o->tilt = clampf(o->tilt + o->tv * STEP, -.1f, 1.4f); o->touched = 0;
+            if (o->touched != 1) {                      /* a rocking block: back below the balance point, over beyond it */
+                float f = foot(o->model), hc = mid_of(o->model), R = root(f * f + hc * hc), edge = f / R, pull = 19.f * g.grav / (R + .3f) * STEP;       /* edge: sine of the balance angle */
+                o->tv -= pull * (edge * cosine(o->tilt) - root(1 - edge * edge) * sine(o->tilt));
+                o->edge += (f - o->edge) * (o->tilt < .02f ? 1 : .1f);
+                if (o->tilt <= 0 && o->tv < 0) { o->tilt = 0; o->tv *= -.3f; if (o->tv < .12f + pull) { o->tv = 0; o->state = STILL; } }
+                else if (o->tilt >= PI / 2 - .04f) {        /* flat on the ground, and what it lands near feels it */
+                    float hit = minf(2.2f, o->tv * m->h * .12f), tv = o->tv;
+                    o->tilt = PI / 2; set_free(o); o->y = rest_y(o); if (g.n_loose >= MAXLOOSE) { o->y = rest_y(o); o->tv = o->vx = o->vz = 0; o->state = STILL; relink(i); continue; } o->state = LOOSE; g.n_loose++; o->vx = o->lx * .8f; o->vz = o->lz * .8f; o->vy = minf(2.4f, tv * f * .5f) * .5f; o->tv = 0; relink(i);
+                    if (m->h > 1.6f && hit > .3f) { jolt(o->x + o->lx * m->h * .3f, o->z + o->lz * m->h * .3f, 1.4f + m->h * .5f, hit, i); if (g.n_loose < 20) puff(o->x + o->lx * m->h * .3f, o->z + o->lz * m->h * .3f, .5f + m->h * .1f, 3, 0xe8e0d8); }
+                    continue;
+                }
+            }
+            o->tilt = clampf(o->tilt + o->tv * STEP, 0, squat(o->model) ? .3f : PI / 2); o->touched = 0;
+        } else if (o->state == LOOSE) {
+            float low, sp; int ball = rolls(o->model);
+            if (o->model == M_TUMBLE && g.theme == CANYON) { o->vx += (2.6f + 1.5f * sine(g.t * .7f + (float)i) - o->vx) * .5f * STEP; }      /* the wind */
+            o->vy -= 24 * g.grav * STEP; o->y += o->vy * STEP; o->x += o->vx * STEP; o->z += o->vz * STEP;
+            sp = root(o->vx * o->vx + o->vz * o->vz);
+            if (o->x < .8f || o->x > MAP - .8f) { o->x = clampf(o->x, .8f, MAP - .8f); o->vx *= -.5f; }
+            if (o->z < .8f || o->z > MAP - .8f) { o->z = clampf(o->z, .8f, MAP - .8f); o->vz *= -.5f; }
+            if (ball) { if (sp > .05f) aim(o, o->vx, o->vz); o->tv = sp / maxf(.3f, mid_of(o->model)); }
+            o->tilt += o->tv * STEP; if (o->tilt > 2 * PI) o->tilt -= 2 * PI; if (o->tilt < -2 * PI) o->tilt += 2 * PI;
+            low = rest_y(o);
+            if (o->y <= low) {
+                float grip = ball ? .4f : 7.f;
+                o->y = low; if (o->vy < -2.2f) o->vy *= ball ? -.6f : -.32f; else o->vy = 0;
+                sp = sp > .001f ? maxf(0, sp - (grip * g.grav + (ball ? sp * .3f : sp * .8f)) * STEP) / sp : 0; o->vx *= sp; o->vz *= sp;
+                if (!ball) {            /* a box comes down on the nearest side */
+                    float t = (float)(int)(o->tilt / (PI / 2) + (o->tilt < 0 ? -.5f : .5f)) * (PI / 2), e = t - o->tilt;
+                    o->tv += e * 90 * STEP; o->tv *= .86f;
+                    if (o->vy == 0 && fabs_(e) < .03f && fabs_(o->tv) < .2f && o->vx * o->vx + o->vz * o->vz < .02f) { o->tilt = t; o->y = low; o->y = rest_y(o); o->tv = o->vx = o->vz = 0; o->state = STILL; g.n_loose--; }
+                } else if (o->vy == 0 && o->vx * o->vx + o->vz * o->vz < .01f) { o->tv = o->vx = o->vz = 0; o->state = STILL; g.n_loose--; }
+            }
+            relink(i);
         } else if (o->state == FALL) {
-            hole_t *h = &ho[o->hole]; float grav = 26.f + h->r * 1.6f, dx, dz, d, room;
+            hole_t *h = &ho[o->hole]; float grav = (26.f + h->r * 1.6f) * (.45f + .55f * g.grav), dx, dz, d, room, lim = m->h > 6 ? .7f : 9.f;
             o->vy -= grav * STEP; o->y += o->vy * STEP;
-            o->tilt = minf(o->tilt + o->tv * STEP, m->h > 6 ? .7f : 2.6f);
-            dx = o->x - h->x; dz = o->z - h->z; d = root(dx * dx + dz * dz); room = maxf(0, h->r - foot(o->model) * .95f);
-            if (h->alive) { if (d > room) { float k = minf(1, 9 * STEP), n = lerpf(d, room, k); n = minf(n, h->r); if (d > .001f) { o->x = h->x + dx / d * n; o->z = h->z + dz / d * n; } } o->x += h->vx * STEP * .6f; o->z += h->vz * STEP * .6f; }
+            o->tilt += o->tv * STEP; if (o->tilt > lim) { o->tilt = lim; o->tv = 0; } if (o->tilt < -lim) { o->tilt = -lim; o->tv = 0; }
+            if (h->alive) {
+                float vx = h->vx * .6f, vz = h->vz * .6f, out;
+                o->x += (o->vx * .5f + vx) * STEP; o->z += (o->vz * .5f + vz) * STEP;
+                dx = o->x - h->x; dz = o->z - h->z; d = root(dx * dx + dz * dz); room = maxf(0, h->r - foot(o->model) * .95f);
+                if (d > room && d > .001f) {            /* against the wall: bounces off and turns over */
+                    float n = minf(lerpf(d, room, 9 * STEP), h->r);
+                    dx /= d; dz /= d; o->x = h->x + dx * n; o->z = h->z + dz * n;
+                    out = o->vx * dx + o->vz * dz; if (out > 0) { o->vx -= 1.5f * out * dx; o->vz -= 1.5f * out * dz; o->tv += (o->lx * dx + o->lz * dz > 0 ? -.5f : .5f) * minf(out, 6) / (1 + m->h * .3f); }
+                }
+            }
             if (o->y < -minf(m->h * .55f, 2.2f + h->r * .3f)) swallow(i);
             if (o->y < -m->h - h->r * 1.6f - 3) { unlink_obj(i); o->state = GONE; }
         }
     }
+}
+/* A car meets something light in the road, or someone walking kicks a ball. */
+static void bump(int i, int by, float fx, float fz, float speed, int walks)
+{
+    int c = cell_of(ob[by].x + fx * 1.5f, ob[by].z + fz * 1.5f);
+    for (int k = head[c]; k >= 0; k = ob[k].next) {
+        obj_t *o = &ob[k]; float dx = o->x - ob[by].x, dz = o->z - ob[by].z, a = dx * fx + dz * fz, b = fabs_(dx * fz) + fabs_(dz * fx), len = walks ? .5f : MODEL[ob[by].model].hz;
+        if (k == by || (o->state != STILL && o->state != LOOSE) || MODEL[o->model].need > (walks ? .85f : 1.25f) || a < 0 || a > len + .5f || b > (walks ? .6f : 1.3f) || walker(o->model)) continue;
+        if (walks && !rolls(o->model)) continue;
+        if (ob[k].state == LOOSE && ob[k].y > rest_y(&ob[k]) + .15f) continue;          /* already in the air */
+        if (!set_loose(k, fx * speed * 1.3f + span(-.6f, .6f), walks ? 1.4f : speed * .42f, fz * speed * 1.3f + span(-.6f, .6f))) return;
+        if (!rolls(o->model)) o->tv = span(3, 7) * (rnd() < .5f ? -1 : 1);
+    }
+    (void)i;
+}
+
+/* ---- power-ups ---- */
+static void place_power(int k, float wait)
+{
+    power_t *p = &pu[k]; int v = pick(2); float mid = (float)pick(NB + 1) * BLOCK + 4, s = (float)pick(NB) * BLOCK + span(12, 36);
+    *p = (power_t){ v ? mid : s, v ? s : mid, wait, pick(alone(g.mode) ? N_POWERS - 1 : N_POWERS) };
+}
+static void step_powers(void)
+{
+    for (int k = 0; k < N_PICKUPS && g.powers; k++) {
+        power_t *p = &pu[k]; if (p->wait > 0) { p->wait -= STEP; continue; }
+        for (int i = 0; i < n_ho; i++) { hole_t *h = &ho[i]; float dx = h->x - p->x, dz = h->z - p->z, r = h->r + .5f;
+            if (!h->alive || dx * dx + dz * dz > r * r) continue;
+            h->power = p->kind; h->power_t = p->kind == FREEZE ? 5 : 8; if (!i) g.grabbed++;
+            puff(p->x, p->z, 1, 8, 0xffe98a); place_power(k, span(9, 16)); break; }
+    }
+    for (int i = 0; i < n_ho; i++) if (ho[i].power_t > 0) { ho[i].power_t -= STEP; if (ho[i].power_t <= 0 || !ho[i].alive) { ho[i].power_t = 0; ho[i].power = -1; } }
+}
+static int frozen(int i) { for (int k = 0; k < n_ho; k++) if (k != i && ho[k].power == FREEZE && ho[k].alive) return 1; return 0; }
+
+/* ---- the hit list: find so many of one thing ---- */
+static void next_want(void)
+{
+    static int16_t have[N_MODELS]; int best = -1, tries = 0; float r = ho[0].r, low = 9;
+    for (int k = 0; k < N_MODELS; k++) have[k] = 0;
+    for (int i = 0; i < n_ob; i++) if (ob[i].state != GONE && ob[i].state != FALL) have[ob[i].model]++;
+    for (int k = pick(N_MODELS); tries < N_MODELS; tries++, k = (k + 7) % N_MODELS) {
+        float need = MODEL[k].need, d = fabs_(need - r * .72f) / (r + 1) + rnd() * .5f;
+        if (k == g.want || have[k] < 3 || need > r * 1.05f || (need < r * .2f && need < 1)) continue;
+        if (d < low) { low = d; best = k; }
+    }
+    if (best < 0) for (int k = 0; k < N_MODELS; k++) if (have[k] && MODEL[k].need <= r && (best < 0 || have[k] > have[best])) best = k;
+    if (best < 0) best = M_PERSON;
+    g.want = best; g.want_have = 0; g.want_t = 0;
+    g.want_n = mini(maxi(1, have[best]), (MODEL[best].pts >= 30 ? 1 : MODEL[best].pts >= 6 ? 2 : MODEL[best].pts >= 3 ? 3 : 4) + mini(4, g.lists / 5));
+}
+static int nearest_want(void)
+{
+    int at = -1; float low = 1e9f;
+    for (int i = 0; i < n_ob; i++) if (ob[i].model == g.want && ob[i].state != GONE && ob[i].state != FALL) { float dx = ob[i].x - ho[0].x, dz = ob[i].z - ho[0].z, d = dx * dx + dz * dz; if (d < low) { low = d; at = i; } }
+    return at;
 }
 static int hole_near(float x, float z, float pad, float *dx, float *dz)
 {
@@ -363,6 +574,7 @@ static void step_movers(void)
             for (int k = 0; k < n_mo; k++) if (k != i && !mo[k].walks && ob[mo[k].o].state == MOVE) { float a = ob[mo[k].o].x - o->x, b = ob[mo[k].o].z - o->z, f = a * fx + b * fz, s = fabs_(a * fz) + fabs_(b * fx); if (f > 0 && f < 9 && s < 1.6f && (mo[k].dir == m->dir || k < i)) m->wait = 1; }
         }
         if (m->wait > 0) want = 0;
+        if ((turn + (uint32_t)i) % (m->walks ? 6 : 3) == 1 && m->speed > .8f) bump(i, m->o, fx, fz, m->speed, m->walks);
         if (m->scare > 0) { m->scare -= STEP; want = 4.6f; fx = o->lx; fz = o->lz; }
         m->speed += clampf(want - m->speed, -14 * STEP, 8 * STEP);
         {
@@ -391,7 +603,7 @@ static void step_movers(void)
         yaw = fabs_(fx) > fabs_(fz) ? (fx > 0 ? PI / 2 : -PI / 2) : fz > 0 ? 0 : PI;
         dy = yaw - o->yaw; while (dy > PI) dy -= 2 * PI; while (dy < -PI) dy += 2 * PI;
         o->yaw += dy * minf(1, 9 * STEP);
-        o->y = m->walks ? fabs_(sine(g.t * (m->scare > 0 ? 17.f : 9.f) + (float)i)) * .09f : 0;
+        o->y = m->walks ? fabs_(sine(g.t * (m->scare > 0 ? 17.f : 9.f) * (.5f + .5f * g.grav) + (float)i)) * (g.grav < 1 ? .34f : .09f) : 0;
     }
 }
 
@@ -410,7 +622,7 @@ static void think(int hi)
     if (fear) { float l = root(fear_x * fear_x + fear_z * fear_z) + .001f; h->tx = clampf(h->x + fear_x / l * 24, 4, MAP - 4); h->tz = clampf(h->z + fear_z / l * 24, 4, MAP - 4); if (fabs_(h->tx - h->x) + fabs_(h->tz - h->z) < 8) { h->tx = MAP - h->tx; } h->tgt = -1; h->prey = -1; return; }
     for (int s = 0, i = pick(n_ob), n = mini(n_ob, 420); s < n; s++, i = i + 3 >= n_ob ? (i + 3) % n_ob : i + 3) {
         const obj_t *o = &ob[i]; float dx, dz, d, v;
-        if ((o->state != STILL && o->state != MOVE && o->state != LEAN) || MODEL[o->model].need > h->r) continue;
+        if ((o->state != STILL && o->state != MOVE && o->state != LEAN && o->state != LOOSE) || MODEL[o->model].need > h->r) continue;
         dx = o->x - h->x; dz = o->z - h->z; d = root(dx * dx + dz * dz);
         v = ((float)MODEL[o->model].pts + .8f) * (.6f + .8f * h->skill * rnd() + .4f) / (d + 3 + h->r);
         if (i == h->tgt) v *= 1.5f;
@@ -437,8 +649,9 @@ static void step_holes(void)
             if (g.mode != BATTLE && !g.over) { h->back -= STEP; if (h->back <= 0) { spawn(i, 1); g.alive++; } }
             continue;
         }
-        if (h->ai) steer(i);
+        if (h->ai) { if (h->power != FREEZE && frozen(i)) { h->dx = h->dz = 0; } else steer(i); }
         want = LEVEL_R[h->level] + (h->level + 1 < LEVELS ? .45f * (LEVEL_R[h->level + 1] - LEVEL_R[h->level]) * (h->score - (float)LEVEL_P[h->level]) / (float)(LEVEL_P[h->level + 1] - LEVEL_P[h->level]) : 0);
+        if (h->power == GIANT) want = minf(want * 1.3f + .3f, want + 2.4f);
         h->r += (want - h->r) * minf(1, 5 * STEP); h->grow = maxf(0, h->grow - STEP * 1.6f); h->boost = maxf(0, h->boost - STEP);
         sp = speed_of(h);
         h->vx += (h->dx * sp - h->vx) * minf(1, 11 * STEP); h->vz += (h->dz * sp - h->vz) * minf(1, 11 * STEP);
@@ -456,7 +669,9 @@ static void step_world(void)
     g.t += STEP;
     step_holes();
     for (int i = 0; i < n_ho; i++) if (ho[i].alive) near_hole(i);
-    step_objects(); step_movers();
+    step_objects(); step_movers(); step_powers();
+    if (g.combo_t > 0) { g.combo_t -= STEP; if (g.combo_t <= 0) g.combo = 0; }
+    g.bonus_t = maxf(0, g.bonus_t - STEP); g.want_t += STEP;
     for (int i = 0; i < 48; i++) if (bits[i].life > 0) { bit_t *b = &bits[i]; b->t += STEP; b->vy -= 16 * STEP; b->x += b->vx * STEP; b->y += b->vy * STEP; b->z += b->vz * STEP; if (b->t > b->life || b->y < 0) b->life = 0; }
     for (int i = 0; i < 8; i++) pop[i].t += STEP;
     g.feed_t = maxf(0, g.feed_t - STEP); g.level_up = maxf(0, g.level_up - STEP); g.hurt = maxf(0, g.hurt - STEP); if (g.shake_big > 0) g.shake_big--;
@@ -466,10 +681,10 @@ static const char *const NAMES[24] = { "NOM NOM", "PIT BOSS", "HOLEY COW", "SINK
 static void start_round(int mode, int theme, int skin, const char *name, float level, uint32_t seed, int demo)
 {
     int used[NHOLES] = { 0 };
-    { int day = g.day; g = (__typeof__(g)){ 0 }; g.day = day; }
+    { int day = g.day, powers = g.powers, rivals = g.rivals; g = (__typeof__(g)){ 0 }; g.day = day; g.powers = powers; g.rivals = rivals; }
     build_city(theme, seed);
-    g.mode = mode; g.playing = !demo; g.left = mode == BATTLE ? 180 : 120;
-    n_ho = mode == SOLO && !demo ? 1 : NHOLES; pop_at = bit_at = 0;
+    g.mode = mode; g.playing = !demo; g.left = mode == BATTLE ? 180 : mode == RUSH ? 25 : mode == HUNT ? 45 : mode == ZEN ? 0 : 120;
+    n_ho = alone(mode) && !demo ? 1 : NHOLES; pop_at = bit_at = 0;
     for (int i = 0; i < 8; i++) pop[i] = (pop_t){ .t = 99 };
     for (int i = 0; i < 48; i++) bits[i].life = 0;
     for (int i = 0; i < NHOLES; i++) ho[i] = (hole_t){ 0 };
@@ -478,8 +693,11 @@ static void start_round(int mode, int theme, int skin, const char *name, float l
         do { again = 0; for (int j = 0; j < i; j++) if (used[j] == k) again = 1; if (again) k = (k + 1) % 24; } while (again);
         used[i] = k; h->name = i || demo ? NAMES[k] : name; h->skin = i ? 1 + (skin + i * 2 + pick(2)) % 15 : skin; h->ai = i || demo;
         if (h->skin == skin && i) h->skin = (skin + 1) % 16;
-        h->skill = clampf(.12f + level * .035f + span(-.12f, .3f), .08f, 1);
+        h->skill = clampf((.12f + level * .035f + span(-.12f, .3f)) * (g.rivals == 0 ? .5f : 1) + (g.rivals == 2 ? .3f : 0), .06f, 1);
         spawn(i, 1); h->r = LEVEL_R[0]; h->rank = i + 1;
     }
-    g.alive = n_ho;
+    g.alive = n_ho; g.want = -1;
+    for (int k = 0; k < N_PICKUPS; k++) place_power(k, 3 + 4 * (float)k);
+    if (mode == HUNT && !demo) next_want();
+    if (theme == CANYON) for (int i = 0, k = 0; i < n_ob && k < 14; i++) if (ob[i].model == M_TUMBLE && i % 3 == 0) { set_loose(i, 2, 0, span(-1, 1)); k++; }
 }

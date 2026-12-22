@@ -3,6 +3,7 @@ import AVFoundation
 import ImageIO
 import UniformTypeIdentifiers
 let raw = try Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1])), w = 240, h = 432, size = w * h * 3, count = raw.count / size
+try? FileManager.default.removeItem(atPath: CommandLine.arguments[2])       // the writer refuses to replace a file
 let writer = try AVAssetWriter(outputURL: URL(fileURLWithPath: CommandLine.arguments[2]), fileType: .mp4)
 let input = AVAssetWriterInput(mediaType: .video, outputSettings: [AVVideoCodecKey: AVVideoCodecType.h264, AVVideoWidthKey: w * 2, AVVideoHeightKey: h * 2,
     AVVideoCompressionPropertiesKey: [AVVideoAverageBitRateKey: 1_600_000, AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel]])
@@ -18,7 +19,7 @@ raw.withUnsafeBytes { (p: UnsafeRawBufferPointer) in
     }
 }
 input.markAsFinished(); let done = DispatchSemaphore(value: 0); writer.finishWriting { done.signal() }; done.wait()
-let keep = (0..<count).filter { $0 % 2 == 0 && ($0 % 120) >= 20 && ($0 % 120) < 90 }
+let keep = (0..<count).filter { $0 % 2 == 0 && ($0 % 75) >= 15 && ($0 % 75) < 60 }
 let gif = CGImageDestinationCreateWithURL(URL(fileURLWithPath: CommandLine.arguments[3]) as CFURL, UTType.gif.identifier as CFString, keep.count, nil)!
 CGImageDestinationSetProperties(gif, [kCGImagePropertyGIFDictionary: [kCGImagePropertyGIFLoopCount: 0]] as CFDictionary)
 for f in keep {
