@@ -1,0 +1,14 @@
+name: How it runs on my iPod
+description: Working, slow or restarting, every report helps
+title: "[iPod] "
+body:
+  - type: dropdown
+    attributes: { label: Which iPod nano 7?, options: [2012 model, 2015 model, Not sure] }
+    validations: { required: true }
+  - type: input
+    attributes: { label: NanoApps release, placeholder: "da072f0" }
+  - type: dropdown
+    attributes: { label: How far did it get?, options: [Plays fine, Plays but slowly, Restarts straight away, Restarts while loading, Restarts while playing, The icon doesn't appear, Something else] }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: What happened?, description: "Attach Data/GulpCity/log.txt from the iPod if it exists." }

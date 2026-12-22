@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="../docs/device.css">
+<style>html,body{margin:0;background:transparent}body{display:none;align-items:center;justify-content:center;gap:34px;height:100vh;overflow:hidden}
+#lineup .nano{--w:232px}#lineup .nano:nth-child(even){translate:0 26px}
+#menus .nano{--w:232px}#lineup .nano,#menus .nano{box-shadow:inset 0 0 0 2px rgb(255 255 255/.35),inset 0 0 7px rgb(0 0 0/.25)}
+#social{background:#2a1b78;gap:70px}#social .t{color:#fff;font:900 42px/1.15 ui-rounded,system-ui;width:560px}#social .t img{width:560px;margin-left:-14px;display:block}#social .t p{margin:22px 0 0}#social .t small{display:block;font-size:26px;color:#ffe14d;margin-top:14px}#social .nano{--w:300px}</style>
+<body><script>
+const N=(c,s)=>`<div class="nano ${c}"><img src="../docs/shots/${s}.png"></div>`,k=location.hash.slice(1),b=document.body;b.id=k;b.style.display='flex';
+b.innerHTML={lineup:N('','c0_mid')+N('sun','d1_late')+N('sky','d2_late')+N('slate','c3_mid'),menus:N('leaf','title')+N('grape','skins')+N('','goals')+N('silver','result'),
+social:`<div class="t"><img src="../docs/logo.png"><p>You are a hole. Eat the city.</p><small>A game for the iPod nano 7</small></div>`+N('','c0_mid')}[k];
+</script>

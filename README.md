@@ -1,0 +1,123 @@
+<p align="center"><img src="docs/logo.png" width="440" alt="Gulp City"></p>
+
+<p align="center"><b>You are a hole. Eat the city.</b><br>
+An original 3D game for the 7th generation iPod nano, running on <a href="https://github.com/nfzerox/NanoApps">NanoApps</a>.</p>
+
+<p align="center">
+<a href="https://github.com/srg-sphynx/GulpCity/actions/workflows/ci.yml"><img src="https://github.com/srg-sphynx/GulpCity/actions/workflows/ci.yml/badge.svg" alt="Test status"></a>
+<a href="https://github.com/srg-sphynx/GulpCity/releases"><img src="https://img.shields.io/github/v/release/srg-sphynx/GulpCity?include_prereleases&label=release&color=ff4fa3" alt="Latest release"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-4b3cb0" alt="MIT licence"></a>
+</p>
+
+<p align="center"><b><a href="https://srg-sphynx.github.io/GulpCity/">Website</a> · <a href="https://github.com/srg-sphynx/GulpCity/releases">Download</a> · <a href="#install">Install</a> · <a href="#build-it-yourself">Build</a></b></p>
+
+![Gulp City in Downtown, Sunny Bay, Snowville and Neon Night](docs/lineup.png)
+
+> [!WARNING]
+> **This is a beta.** The finished app passes a full launch-and-play test in an emulated ARM processor, but it hasn't been confirmed on a real iPod yet. If it misbehaves, the iPod may restart. Deleting the app's folder removes it. Please [report how it went](https://github.com/srg-sphynx/GulpCity/issues).
+
+## The game
+
+<img src="docs/gameplay.gif" width="240" align="right" alt="Gameplay in all four cities">
+
+Start with traffic cones, grow, and finish with skyscrapers.
+
+- **Three modes:** Classic (biggest after 2 minutes), Battle (last hole standing) and Solo (eat as much as you can for stars)
+- **Four cities:** Downtown, then Sunny Bay, Snowville and Neon Night as you level up
+- **50 kinds of 3D objects** that tip over the edge and fall in
+- **Seven rivals** that hunt smaller holes and run from bigger ones
+- **16 hole designs**, changing goals, player levels and records
+- **Drag or tilt** to move
+- **No sound**, on purpose
+
+<br clear="right">
+
+![The title, hole designs, goals and results screens](docs/menus.png)
+
+<sub>The game's own code drew these pictures on a Mac at the nano's 240 × 432 resolution. The players around them are drawings.</sub>
+
+## Will it run on yours?
+
+| iPod | Works? | Notes |
+|---|---|---|
+| nano 7, 2012 model | Beta | The model it was built for. Came with software 1.0.x |
+| nano 7, 2015 model | Untested | NanoApps uses the same system and app files on it, so it should work. Came with software 1.1.x |
+| nano 1 to 6, classic, shuffle, touch | No | NanoApps doesn't support them |
+
+You also need:
+
+- **[NanoApps](https://github.com/nfzerox/NanoApps)** on the iPod. It is based on Apple's 1.1.2 software. Gulp City was built against release `da072f0` (19 December 2026).
+- A computer that shows the iPod as a disk (Mac or Windows), a Lightning cable that carries data, and about 300 KB free.
+
+To see an iPod's software version, open Settings > General > About.
+
+## Install
+
+**You already have NanoApps**
+
+1. Download the zip from [Releases](https://github.com/srg-sphynx/GulpCity/releases) and unzip it.
+2. Connect the iPod. It appears as a disk.
+3. Copy the whole `Gulp City.nanoapp` folder into the iPod's `Apps` folder.
+4. Eject the iPod and unplug it.
+5. Open Gulp City from the Home Screen. If the icon isn't there, open Settings and go back Home, or restart the iPod.
+
+**Your iPod is still stock**
+
+Installing NanoApps replaces the iPod's system software, which carries some risk. Copy your things off first, make sure you know whether you have the 2012 or the 2015 model, and follow the [official NanoApps instructions](https://github.com/nfzerox/NanoApps#download-and-install-nanoapps). Then use the steps above.
+
+**Updating and removing:** replace or delete the `Gulp City.nanoapp` folder. Progress lives in `Data/GulpCity` and survives both.
+
+**Trouble?** See [the help section](https://srg-sphynx.github.io/GulpCity/#help).
+
+## Build it yourself
+
+You need git, make, Python 3 and the ARM compiler.
+
+```bash
+# macOS
+brew install arm-none-eabi-gcc
+# Debian or Ubuntu
+sudo apt install gcc-arm-none-eabi qemu-user make python3-pyelftools
+```
+
+On a Mac, also install `pyelftools` with pip, in a virtual environment if Homebrew's Python asks for one. Then:
+
+```bash
+./build.sh --test
+```
+
+This downloads the tested version of the NanoApps SDK, builds the app, opens it in an ARM emulator, and puts the zip in `dist/`. Leave out `--test` if you have neither `qemu-arm` nor Docker.
+
+The game's own tests need only clang:
+
+```bash
+app/host/run.sh
+```
+
+### How it's put together
+
+| Folder | What's in it |
+|---|---|
+| [`app/core`](app/core) | The game in plain C: no operating system calls, no memory allocation, no graphics API |
+| [`app/nano`](app/nano) | The iPod layer: OpenGL ES 1.1, touch, tilt and saves |
+| [`app/art`](app/art) | Code that paints every texture and letter and builds the models |
+| [`app/host`](app/host) | Tests, a software renderer and the emulated launch |
+| [`docs`](docs) | The website |
+| [`media`](media) | Scripts for the screenshots, video and release zip |
+
+Two things about the nano shaped the code:
+
+- **Its graphics chip restarts the iPod if a frame asks too much of it.** [`core/r.h`](app/core/r.h) keeps every frame to 1,250 triangles and drops slivers, and the tests check every frame.
+- **Its launcher starts apps in Thumb mode.** The game is ARM code for floating-point speed, so the entry point is built separately, and the build stops if it ever isn't Thumb.
+
+The core is kept separate so the game can move to iPhone later. See [`app/README.md`](app/README.md).
+
+## Contributing
+
+Reports from real iPods are the most useful thing right now, especially the 2015 model. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Licence and credits
+
+[MIT](LICENSE). It runs on [NanoApps](https://github.com/nfzerox/NanoApps) by nfzerox and contributors, also MIT; see [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).
+
+Gulp City is an independent project, not affiliated with or endorsed by Apple. iPod, iPod nano, iPhone and Lightning are trademarks of Apple Inc.

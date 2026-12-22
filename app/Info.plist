@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key>	<string>org.nanoapps.gulpcity</string>
+	<key>CFBundleName</key>		<string>Gulp City</string>
+	<key>CFBundleExecutable</key>	<string>gulpcity</string>
+	<key>HBAppKind</key>			<integer>2</integer>
+	<key>HBIconGlyph</key>		<string>circle</string>
+	<key>HBIconColor</key>		<string>#ff4fa3</string>
+</dict>
+</plist>

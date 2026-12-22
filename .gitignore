@@ -1,0 +1,6 @@
+/dist/
+/.nanoapps/
+/app/build/
+/app/su/
+__pycache__/
+.DS_Store

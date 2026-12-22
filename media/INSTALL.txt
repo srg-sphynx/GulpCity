@@ -1,0 +1,13 @@
+GULP CITY for iPod nano (7th generation) with NanoApps
+
+1. Connect the iPod to your computer. It appears as a disk.
+2. Copy the whole "Gulp City.nanoapp" folder into the iPod's Apps folder.
+3. Eject the iPod and unplug it.
+4. Open Gulp City from the Home Screen. If the icon isn't there, open Settings and go back
+   Home, or restart the iPod.
+
+To remove it, delete "Gulp City.nanoapp". Your progress is kept in Data/GulpCity.
+
+This is a beta. It has passed an emulated launch test but isn't confirmed on a real iPod yet.
+
+No NanoApps yet, or not sure which iPod you have? https://srg-sphynx.github.io/GulpCity/

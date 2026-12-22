@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.bgra binary
+*.napp binary
+*.bin binary
+*.png binary
+*.gif binary
+*.mp4 binary
+app/core/assets.h linguist-generated
+docs/** linguist-documentation
