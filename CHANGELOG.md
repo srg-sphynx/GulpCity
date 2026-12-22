@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0 (22 December 2026)
+
+- Confirmed working on a real iPod nano 7 (2012 model)
+- The game is identical to 1.0.0-beta.1
+
 ## 1.0.0-beta.1 (22 December 2026)
 
 First public release.

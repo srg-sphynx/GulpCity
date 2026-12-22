@@ -13,8 +13,8 @@ An original 3D game for the 7th generation iPod nano, running on <a href="https:
 
 ![Gulp City in Downtown, Sunny Bay, Snowville and Neon Night](docs/lineup.png)
 
-> [!WARNING]
-> **This is a beta.** The finished app passes a full launch-and-play test in an emulated ARM processor, but it hasn't been confirmed on a real iPod yet. If it misbehaves, the iPod may restart. Deleting the app's folder removes it. Please [report how it went](https://github.com/srg-sphynx/GulpCity/issues).
+> [!NOTE]
+> **Played and working on a real iPod nano 7 (2012 model).** The 2015 model hasn't been tried yet. If you have one, please [tell us how it goes](https://github.com/srg-sphynx/GulpCity/issues/new/choose).
 
 ## The game
 
@@ -40,7 +40,7 @@ Start with traffic cones, grow, and finish with skyscrapers.
 
 | iPod | Works? | Notes |
 |---|---|---|
-| nano 7, 2012 model | Beta | The model it was built for. Came with software 1.0.x |
+| nano 7, 2012 model | Yes | Tested on a real one. Came with software 1.0.x |
 | nano 7, 2015 model | Untested | NanoApps uses the same system and app files on it, so it should work. Came with software 1.1.x |
 | nano 1 to 6, classic, shuffle, touch | No | NanoApps doesn't support them |
 
@@ -114,7 +114,7 @@ The core is kept separate so the game can move to iPhone later. See [`app/README
 
 ## Contributing
 
-Reports from real iPods are the most useful thing right now, especially the 2015 model. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Reports from the 2015 model are the most useful thing right now. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence and credits
 
