@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Play Gulp City in your browser</title>
+<meta name="description" content="Play Gulp City, the iPod nano game where you are a hole and you eat the city. Free, no sign-in.">
+<meta property="og:title" content="Play Gulp City">
+<meta property="og:description" content="You are a hole. Eat the city. Play the iPod nano game in your browser.">
+<meta property="og:image" content="https://srg-sphynx.github.io/GulpCity/social.png">
+<meta name="theme-color" content="#2a1b78">
+<link rel="icon" href="../icon.png">
+<link rel="stylesheet" href="../device.css">
+<link rel="stylesheet" href="play.css">
+</head>
+<body>
+<header><a href="../">Back to the site</a><button id="tilt" type="button" hidden>Turn on tilt</button></header>
+<main>
+  <div class="nano" id="ipod"><canvas id="game" tabindex="0" role="application" aria-label="Gulp City. Press Play, then steer by dragging or with the arrow keys. P pauses."></canvas></div>
+  <p id="how" role="status">Loading the city…</p>
+</main>
+<noscript><p>The game needs JavaScript.</p></noscript>
+<script type="module">
+import { start } from '../game/game.js';
+const how = document.getElementById('how'), tilt = document.getElementById('tilt'), touch = matchMedia('(pointer: coarse)').matches;
+try {
+  const game = await start(document.getElementById('game'));
+  how.textContent = touch ? '' : 'Drag with the mouse, or use the arrow keys. P pauses.';
+  if (game.canTilt) { tilt.hidden = false; tilt.onclick = async () => { if (await game.tilt()) { tilt.hidden = true; how.textContent = 'Now choose TILTING in the game settings (the gear).'; setTimeout(() => { how.textContent = ''; }, 6000); } else how.textContent = 'Your phone blocked motion access, so drag to play.'; }; }
+} catch (e) { how.textContent = e.message || 'The game could not start.'; }
+</script>
+</body>
+</html>

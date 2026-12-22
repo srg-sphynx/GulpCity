@@ -1,6 +1,7 @@
 // The hero map: steer the hole with the pointer and it eats whatever fits, as in the game.
+import { start as play } from './game/game.js';
 (() => {
-  const $ = id => document.getElementById(id), cv = $('map'), c = cv.getContext('2d'), hero = cv.parentElement, video = document.querySelector('.hero video');
+  const $ = id => document.getElementById(id), cv = $('map'), c = cv.getContext('2d'), hero = cv.parentElement, video = document.querySelector('.hero video'); let game = null;
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   let W, H, things = [], hole, aim = null, eaten = 0, scrolled = 0, paused = still.matches, seen = true, last = 0, seed;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, pick = a => a[Math.floor(rnd() * a.length)];
@@ -51,7 +52,7 @@
     c.save(); c.beginPath(); c.arc(hole.x, hole.y, hole.r, 0, 7); c.clip(); for (const t of things) if (t.fall) put(t); c.restore();
   }
   function tick(now) {
-    if (paused || !seen) return; const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+    if (paused || !seen || game) return; const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
     const t = now / 1000, to = aim || { x: W * (.5 + .44 * Math.sin(t * .23)), y: H * (.5 + .42 * Math.sin(t * .31 + 1)) };
     const dx = to.x - hole.x, dy = to.y - hole.y, d = Math.hypot(dx, dy) || 1, v = Math.min(d * 4, aim ? 340 : 120) * dt; hole.x += dx / d * v; hole.y += dy / d * v;
     for (const o of things) {
@@ -63,7 +64,7 @@
   }
   const start = () => { last = performance.now(); requestAnimationFrame(tick); };
   function hud() { const f = Math.min(1, scrolled); $('fill').style.width = (f * 100) + '%'; $('size').textContent = 'SIZE ' + (1 + Math.floor(f * 12)); $('score').textContent = eaten + Math.round(f * 1000); }
-  const motion = () => { $('pause').textContent = paused ? 'Play motion' : 'Pause motion'; $('pause').setAttribute('aria-pressed', paused); if (paused) video.pause(); else { video.play().catch(() => {}); start(); } };
+  const motion = () => { $('pause').textContent = paused ? 'Play motion' : 'Pause motion'; $('pause').setAttribute('aria-pressed', paused); if (paused || game) video.pause(); else video.play().catch(() => {}); if (!paused) start(); };
   hero.addEventListener('pointermove', e => { const r = hero.getBoundingClientRect(); aim = { x: e.clientX - r.left, y: e.clientY - r.top }; }); hero.addEventListener('pointerleave', () => { aim = null; });
   $('pause').addEventListener('click', () => { paused = !paused; motion(); });
   addEventListener('scroll', () => { scrolled = scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight); hud(); }, { passive: true });
@@ -71,7 +72,18 @@
   new IntersectionObserver(([e]) => { const was = seen; seen = e.isIntersecting; if (seen && !was && !paused) start(); }).observe(hero);
   build(); motion(); addEventListener('load', build);
 
-  const CITY = [['Downtown', 'Parks, car parks and office blocks. Open from the start.', '', 'sun'], ['Sunny Bay', 'Beach umbrellas, palms and a stadium by the sea. Opens at level 2.', 'sky', 'sun'], ['Snowville', 'Snowy pines and glass towers. Opens at level 4.', 'silver', 'sky'], ['Neon Night', 'The lights are on and everything glows. Opens at level 6.', 'slate', 'grape']];
+  // Play: on a big enough screen the iPod in the hero becomes the game; phones get the full page.
+  const roomy = matchMedia('(min-width: 821px) and (pointer: fine)');
+  async function begin(e) {
+    if (!roomy.matches) { if (e.currentTarget.id === 'tap') location.href = 'play/'; return; }
+    e.preventDefault(); if (game) { document.querySelector('#ipod canvas').focus(); return; } game = true; $('tap').remove(); $('how').textContent = 'Loading the city…';
+    const c = document.createElement('canvas'); c.tabIndex = 0; c.setAttribute('role', 'application'); c.setAttribute('aria-label', 'Gulp City. Press Play with the mouse, then steer with the arrow keys or by dragging. P pauses.'); $('ipod').append(c);
+    try { game = await play(c); video.pause(); video.hidden = true; document.body.classList.add('playing'); $('pause').hidden = true; $('how').innerHTML = 'Drag, or use the arrow keys. P pauses. <a href="play/">Bigger screen</a>'; new IntersectionObserver(([x]) => { if (!x.isIntersecting) game.pause(); }).observe(c); }
+    catch (x) { c.remove(); game = null; $('how').textContent = x.message || 'The game could not start.'; if (!paused) start(); }
+  }
+  $('tap').addEventListener('click', begin); $('play-link').addEventListener('click', begin);
+
+  const CITY = [['Downtown', 'Parks, car parks and office blocks. Open from the start.', 'green', 'pink'], ['Sunny Bay', 'Beach umbrellas, palms and a stadium by the sea. Opens at level 2.', 'blue', 'yellow'], ['Snowville', 'Snowy pines and glass towers. Opens at level 4.', 'slate', 'blue'], ['Neon Night', 'The lights are on and everything glows. Opens at level 6.', 'slate', 'purple']];
   const tabs = [0, 1, 2, 3].map(i => $('t' + i));
   function city(i, focus) {
     tabs.forEach((t, k) => { t.setAttribute('aria-selected', k === i); t.tabIndex = k === i ? 0 : -1; }); if (focus) tabs[i].focus();

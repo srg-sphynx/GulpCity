@@ -5,11 +5,11 @@ An original 3D game for the 7th generation iPod nano, running on <a href="https:
 
 <p align="center">
 <a href="https://github.com/srg-sphynx/GulpCity/actions/workflows/ci.yml"><img src="https://github.com/srg-sphynx/GulpCity/actions/workflows/ci.yml/badge.svg" alt="Test status"></a>
-<a href="https://github.com/srg-sphynx/GulpCity/releases"><img src="https://img.shields.io/github/v/release/srg-sphynx/GulpCity?include_prereleases&label=release&color=ff4fa3" alt="Latest release"></a>
+<a href="https://github.com/srg-sphynx/GulpCity/releases"><img src="https://img.shields.io/github/v/release/srg-sphynx/GulpCity?label=release&color=ff4fa3" alt="Latest release"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-4b3cb0" alt="MIT licence"></a>
 </p>
 
-<p align="center"><b><a href="https://srg-sphynx.github.io/GulpCity/">Website</a> · <a href="https://github.com/srg-sphynx/GulpCity/releases">Download</a> · <a href="#install">Install</a> · <a href="#build-it-yourself">Build</a></b></p>
+<p align="center"><b><a href="https://srg-sphynx.github.io/GulpCity/play/">Play in your browser</a> · <a href="https://srg-sphynx.github.io/GulpCity/">Website</a> · <a href="https://github.com/srg-sphynx/GulpCity/releases">Download</a> · <a href="#install">Install</a> · <a href="#build-it-yourself">Build</a></b></p>
 
 ![Gulp City in Downtown, Sunny Bay, Snowville and Neon Night](docs/lineup.png)
 
@@ -28,13 +28,14 @@ Start with traffic cones, grow, and finish with skyscrapers.
 - **Seven rivals** that hunt smaller holes and run from bigger ones
 - **16 hole designs**, changing goals, player levels and records
 - **Drag or tilt** to move
+- **[Playable in a browser](https://srg-sphynx.github.io/GulpCity/play/)**, on a computer or a phone
 - **No sound**, on purpose
 
 <br clear="right">
 
 ![The title, hole designs, goals and results screens](docs/menus.png)
 
-<sub>The game's own code drew these pictures on a Mac at the nano's 240 × 432 resolution. The players around them are drawings.</sub>
+<sub>The game's own code drew these pictures on a Mac at the nano's 240 × 432 resolution. The iPods around them are a mockup.</sub>
 
 ## Will it run on yours?
 
@@ -94,12 +95,21 @@ The game's own tests need only clang:
 app/host/run.sh
 ```
 
+The browser version needs only clang and Python. It writes `docs/game/gulp.wasm`; Node tests it:
+
+```bash
+app/web/build.sh && node app/host/web_test.mjs
+```
+
+Apple's clang and most Linux ones can do this. To try the page, run `python3 -m http.server` in `docs` and open the address it prints.
+
 ### How it's put together
 
 | Folder | What's in it |
 |---|---|
 | [`app/core`](app/core) | The game in plain C: no operating system calls, no memory allocation, no graphics API |
 | [`app/nano`](app/nano) | The iPod layer: OpenGL ES 1.1, touch, tilt and saves |
+| [`app/web`](app/web) | The browser layer: the same core as WebAssembly, drawn with WebGL by [`docs/game/game.js`](docs/game/game.js) |
 | [`app/art`](app/art) | Code that paints every texture and letter and builds the models |
 | [`app/host`](app/host) | Tests, a software renderer and the emulated launch |
 | [`docs`](docs) | The website |
@@ -110,7 +120,7 @@ Two things about the nano shaped the code:
 - **Its graphics chip restarts the iPod if a frame asks too much of it.** [`core/r.h`](app/core/r.h) keeps every frame to 1,250 triangles and drops slivers, and the tests check every frame.
 - **Its launcher starts apps in Thumb mode.** The game is ARM code for floating-point speed, so the entry point is built separately, and the build stops if it ever isn't Thumb.
 
-The core is kept separate so the game can move to iPhone later. See [`app/README.md`](app/README.md).
+The core is kept separate so the game can move elsewhere: the browser version is the first example, and an iPhone app could follow. See [`app/README.md`](app/README.md).
 
 ## Contributing
 

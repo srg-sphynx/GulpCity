@@ -14,7 +14,8 @@ written so that it can move to iPhone.
 | `art/` | Paints every texture, letter and icon and builds the 50 models. `make art` writes `core/assets.h` |
 | `core/` | The game: plain C, no OS or graphics calls. `core/gulp.h` is all a platform needs to know |
 | `nano/` | The iPod layer: OpenGL ES 1.1, touch, tilt, saves (`/Data/GulpCity`) |
-| `host/` | Runs it on a Mac: `host/run.sh` tests, `shots.c` screenshots, `balance.c` whole rounds, `icon.c` the icon |
+| `web/` | The browser version: `web/build.sh` compiles the same core to `docs/game/gulp.wasm` with clang alone |
+| `host/` | Runs it on a Mac: `host/run.sh` tests, `web_test.mjs` tests the browser version, `shots.c` screenshots, `balance.c` whole rounds, `icon.c` the icon |
 
 ## Moving to iPhone
 Write one file like `nano/gulpcity.c` that draws the returned lists with Metal; compile the core

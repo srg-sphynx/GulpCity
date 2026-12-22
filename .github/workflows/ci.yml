@@ -11,6 +11,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: bash app/host/run.sh
+  web:
+    name: Browser version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: node app/host/web_test.mjs
+      - run: bash app/web/build.sh /tmp/gulp.wasm && node app/host/web_test.mjs /tmp/gulp.wasm
   ipod:
     name: iPod build and emulated launch
     runs-on: ubuntu-24.04

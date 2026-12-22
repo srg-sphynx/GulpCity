@@ -120,7 +120,9 @@ void gl_app_frame(int w, int h, uint32_t frame)
     t0 = hb_time_uptime_us(); now = hb_time_uptime_ms(); gap = now - last_ms; last_ms = now;
     keep_awake(now);
     hb_surface_touch_read(&t); hb_accel_read_milli_g(a);
-    in = (gc_input){ .w = w, .h = h, .ms = now, .down = t.down, .x = t.x, .y = t.y, .has_tilt = 1, .tilt_x = (float)-a[0] * .001f, .tilt_y = (float)a[1] * .001f };
+    /* the sensor reports the push that holds the iPod up, the opposite of gravity; its y axis runs
+     * down the screen (found on a real one: the SDK's note says up) and z comes out of it */
+    in = (gc_input){ .w = w, .h = h, .ms = now, .down = t.down, .x = t.x, .y = t.y, .has_tilt = 1, .tilt_x = (float)-a[0] * .001f, .tilt_y = (float)-a[1] * .001f, .tilt_z = (float)a[2] * .001f };
     l = gc_frame(&in);
 
     for (int d = 0; d < l->nd; d++) { tris += l->d[d].ni / 3; if (l->d[d].nv > 384 || l->d[d].ni > 768 || l->d[d].tex >= N_TEX) ok = 0; }

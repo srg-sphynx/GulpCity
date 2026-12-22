@@ -15,9 +15,16 @@ static void sane(void)
     for (int i = 0; i < n_ho; i++) { const hole_t *h = &ho[i]; alive += h->alive; OK(h->x >= 0 && h->x <= MAP && h->z >= 0 && h->z <= MAP && h->r >= 0 && h->r < 16 && h->score >= 0, "hole %d: %g %g r %g", i, h->x, h->z, h->r); OK(h->rank >= 1 && h->rank <= NHOLES, "rank"); }
     OK(alive == g.alive, "alive %d, counted %d", alive, g.alive);
 }
+static int hold; static float grip[3];
+/* Hold it with the top edge raised by `up` degrees and the right edge lowered by `right`, with a trembling hand. */
+static void pose(float up, float right)
+{
+    float u = up * 3.14159265f / 180, r = right * 3.14159265f / 180, v[3] = { sinf(r), sinf(u) * cosf(r), cosf(u) * cosf(r) };
+    hold = 1; for (int k = 0; k < 3; k++) grip[k] = v[k] + (float)((int)(R() % 41) - 20) * .001f;
+}
 static const gc_list *F1(int down, int x, int y, int step)
 {
-    gc_input in = { .w = W, .h = H, .ms = ms += (uint32_t)step, .down = down, .x = x, .y = y, .has_tilt = 1, .tilt_x = (float)((int)(R() % 2000) - 1000) * .001f, .tilt_y = .3f }; int n;
+    gc_input in = { .w = W, .h = H, .ms = ms += (uint32_t)step, .down = down, .x = x, .y = y, .has_tilt = 1, .tilt_x = (float)((int)(R() % 2000) - 1000) * .001f, .tilt_y = .3f, .tilt_z = .8f }; if (hold) { in.tilt_x = grip[0]; in.tilt_y = grip[1]; in.tilt_z = grip[2]; } int n;
     const gc_list *l = gc_frame(&in); const char *e = check(l, W, H, LIM); OK(!e, "screen %d %dx%d: %s", gm.screen, W, H, e ? e : ""); OK(l->nd <= (LIM > 2000 ? 250 : 30), "%d draws", l->nd);
     if (r_tris > maxt) maxt = r_tris; if (r_nd > maxd) maxd = r_nd; if (LIM == 1250) OK(!gm.ui_lost, "screen %d: %d triangles of the interface left out", gm.screen, gm.ui_lost); if (r_lost) lostf++; frames++; if (frames % 97 == 0) sane(); gc_save(&n); return l;
 }
@@ -31,7 +38,7 @@ static void drive(void)
 static void tap(float x, float y) { F1(0, 0, 0, 16); F1(1, (int)(x * ui.s), (int)(y * ui.s), 16); F1(0, 0, 0, 16); }
 int main(int c, char **v)
 {
-    int part = atoi(v[1]); gc_config cf = { .max_tris = 1250, .seed = c > 2 ? (uint32_t)atoi(v[2]) : 9 }; tr = cf.seed * 77773 + 1; static const char *const N[] = { "", "bots play whole rounds", "random fingers", "saves", "screen shapes", "every screen by hand" };
+    int part = atoi(v[1]); gc_config cf = { .max_tris = 1250, .seed = c > 2 ? (uint32_t)atoi(v[2]) : 9 }; tr = cf.seed * 77773 + 1; static const char *const N[] = { "", "bots play whole rounds", "random fingers", "saves", "screen shapes", "every screen by hand", "tilting" };
     if (part != 4) gc_init(&cf, 0, 0);
     if (part == 1) for (int r = 0; r < 12; r++) {
         sv.mode = r % 3; sv.theme = (r / 3 + (int)cf.seed) & 3; sv.skin = (r + (int)cf.seed * 5) & 15; sv.seen = r > 0; sv.tilt = 0; int games = sv.games; begin();
@@ -65,6 +72,21 @@ int main(int c, char **v)
         tap(120, y0 + 121); OK(gm.screen == S_COUNT, "play"); for (int i = 0; i < 190; i++) F1(0, 0, 0, 16); OK(gm.screen == S_PLAY, "count"); { float x = ho[0].x; for (int i = 0; i < 40; i++) F1(1, 100 + mini(i * 3, 60), 300, 16); OK(ho[0].x > x + 1, "drag right moves right"); x = ho[0].z; for (int i = 0; i < 40; i++) F1(1, 160, 300 - mini(i * 3, 80), 16); OK(ho[0].z < x - 1, "drag up moves up"); F1(0, 0, 0, 16); for (int i = 0; i < 40; i++) F1(0, 0, 0, 16); x = ho[0].x; for (int i = 0; i < 20; i++) F1(0, 0, 0, 16); OK(fabs_(ho[0].x - x) < .05f, "stops on lifting"); }
         tap(ui.w - 18, 17); OK(gm.screen == S_PAUSE, "pause"); { float t = g.left; for (int i = 0; i < 60; i++) F1(0, 0, 0, 16); OK(g.left == t, "time stands still"); } tap(120, ui.h / 2 - 33); OK(gm.screen == S_PLAY, "resume"); ms += 5000; F1(0, 0, 0, 16); OK(gm.screen == S_PAUSE, "pauses when called away"); tap(120, ui.h / 2 + 57); OK(gm.screen == S_TITLE, "quit");
         for (int m = 0; m < 4; m++) { sv.xp = 5000; sv.theme = m; begin(); while (gm.screen == S_COUNT) F1(0, 0, 0, 16); sv.tilt = m & 1; for (int i = 0; i < 30; i++) F1(0, 0, 0, 16); sv.tilt = 0; g.left = .1f; for (int i = 0; i < 260; i++) F1(0, 0, 0, 16); OK(gm.screen == S_RESULT, "result"); OK(!gm.ui_lost, "result is missing %d", r_lost); tap(120, m & 1 ? 40 + 229 : 40 + 269); OK(gm.screen == (m & 1 ? S_COUNT : S_TITLE), "leaves the result"); }
+    }
+    if (part == 6) {        /* flat on a table, in the hand, upright, and lying down looking up at it */
+        static const float UP[] = { 0, 20, 45, 70, 90, 120, 150 }; sv.xp = 5000; sv.seen = 1;
+        for (int k = 0; k < 7; k++) for (int way = 0; way < 5; way++) {
+            static const int D[5][2] = { { 0, 0 }, { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }; float x = 0, z = 0, far = 0;        /* up, right */
+            sv.tilt = 1; sv.mode = SOLO; begin(); while (gm.screen == S_COUNT) { pose(UP[k], 0); F1(0, 0, 0, 16); }
+            for (int i = 0; i < 90; i++) { pose(UP[k] + 12.f * (float)D[way][0], 12.f * (float)D[way][1]); F1(0, 0, 0, 16); if (i > 40) { x += ho[0].dx / 49; z += ho[0].dz / 49; far = maxf(far, root(ho[0].dx * ho[0].dx + ho[0].dz * ho[0].dz)); } }
+            OK(far <= 1.001f, "faster than a finger: %g", far);
+            if (!way) OK(far == 0, "held still at %g but moves %g", UP[k], far);
+            if (D[way][0]) OK(z * (float)D[way][0] > .6f && fabs_(x) < .2f, "top edge %s at %g: moves %g, %g", D[way][0] > 0 ? "raised (towards the player)" : "lowered", UP[k], x, z);
+            if (D[way][1]) OK(x * (float)D[way][1] > .6f && fabs_(z) < .2f, "leaning %s at %g: moves %g, %g", D[way][1] > 0 ? "right" : "left", UP[k], x, z);
+            for (int i = 0; i < 40; i++) { pose(UP[k], 0); F1(0, 0, 0, 16); } OK(ho[0].dx == 0 && ho[0].dz == 0, "does not stop when level again");
+        }
+        for (int i = 0; i < 300; i++) { pose(150, 0); if (i % 10 < 2) grip[0] = grip[1] = 4; F1(0, 0, 0, 16); OK(ho[0].dx == 0 && ho[0].dz == 0, "a knock moves it"); }
+        hold = 0;
     }
     printf("%-26s seed %u: %d checks, %d failed; %d frames, most %d triangles, %d draws; %d frames left something out\n", N[part], cf.seed, checks, fails, frames, maxt, maxd, lostf); return fails != 0;
 }

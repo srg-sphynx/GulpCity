@@ -8,7 +8,8 @@ Open an [issue](https://github.com/srg-sphynx/GulpCity/issues/new/choose) with y
 
 1. Run `app/host/run.sh`. It plays several rounds with bots, taps at random and damages saves, in about 10 seconds.
 2. Run `./build.sh --test`. It opens the finished app the way the iPod's launcher does.
-3. Open a pull request. The same checks run there.
+3. If you changed `core/`, run `app/web/build.sh` and `node app/host/web_test.mjs`, and commit the new `docs/game/gulp.wasm`.
+4. Open a pull request. The same checks run there.
 
 Please keep to these rules, because breaking them restarts people's iPods:
 

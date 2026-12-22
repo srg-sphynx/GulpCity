@@ -27,7 +27,8 @@ typedef struct {
     int w, h;                               /* pixels */
     uint32_t ms;                            /* a millisecond clock */
     int down, x, y;                         /* the finger */
-    int has_tilt; float tilt_x, tilt_y;     /* g, right and towards the bottom of the screen */
+    int has_tilt; float tilt_x, tilt_y, tilt_z;     /* the pull of gravity, in g: towards the right
+                                             * edge, the bottom edge and the back of the screen */
 } gc_input;
 
 typedef struct {

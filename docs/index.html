@@ -21,20 +21,23 @@
   <canvas id="map" aria-hidden="true"></canvas>
   <nav aria-label="Main">
     <a class="brand" href="#top"><img src="icon.png" width="36" height="36" alt="">Gulp City</a>
-    <div class="links"><a href="#cities">Cities</a><a href="#play">Play</a><a href="#check">Will it run?</a><a href="#install">Install</a><a href="#help">Help</a><a href="https://github.com/srg-sphynx/GulpCity">GitHub</a></div>
+    <div class="links"><a href="play/">Play</a><a href="#cities">Cities</a><a href="#modes">Modes</a><a href="#check">Will it run?</a><a href="#install">Install</a><a href="#help">Help</a><a href="https://github.com/srg-sphynx/GulpCity">GitHub</a></div>
   </nav>
   <div class="stage">
     <div class="pitch">
       <img class="logo" src="logo.png" width="1408" height="624" alt="Gulp City">
       <h1>You are a hole. Eat the city.</h1>
-      <p>Start with traffic cones. Finish with skyscrapers. An original 3D game for the 7th generation iPod nano, free and open source.</p>
+      <p>Start with traffic cones. Finish with skyscrapers. An original 3D game for the 7th generation iPod nano, free and open source. No iPod? Play it right here.</p>
       <div class="buttons">
-        <a class="btn go" href="https://github.com/srg-sphynx/GulpCity/releases/download/v1.0.0/Gulp-City-v1.0.0.zip">Download the game</a>
-        <a class="btn" href="#install">How to install</a>
+        <a class="btn go" id="play-link" href="play/">Play in your browser</a>
+        <a class="btn" href="https://github.com/srg-sphynx/GulpCity/releases/download/v1.1.0/Gulp-City-v1.1.0.zip">Download for iPod</a>
       </div>
-      <p class="small">Needs an iPod nano 7 with NanoApps. <a href="#check">Check yours first.</a></p>
+      <p class="small">The iPod version needs a nano 7 with NanoApps. <a href="#check">Check yours first</a>, then <a href="#install">install it</a>.</p>
     </div>
-    <div class="nano hero-nano"><video src="gameplay.mp4" poster="shots/c0_mid.png" autoplay muted loop playsinline aria-label="Gameplay in all four cities"></video></div>
+    <div class="player">
+      <div class="nano hero-nano" id="ipod"><video src="gameplay.mp4" poster="shots/c0_mid.png" autoplay muted loop playsinline aria-label="Gameplay in all four cities"></video><button class="tap" id="tap" type="button"><span>Play</span></button></div>
+      <p class="how" id="how" role="status"></p>
+    </div>
   </div>
   <button class="pause" id="pause" type="button" aria-pressed="false">Pause motion</button>
 </header>
@@ -58,7 +61,7 @@
   </div>
 </section>
 
-<section id="play" class="wrap">
+<section id="modes" class="wrap">
   <h2>Three ways to be hungry</h2>
   <dl class="modes">
     <div><dt>Classic</dt><dd>Two minutes, eight holes. The biggest one wins.</dd></div>
@@ -67,11 +70,11 @@
   </dl>
   <p class="lead">Drag anywhere to move, or tilt the iPod instead. Things fall in when they fit, so eat small, grow, and come back for the building.</p>
   <div class="row">
-    <figure><div class="nano grape"><img loading="lazy" src="shots/skins.png" width="480" height="864" alt="The hole designs screen"></div><figcaption>16 hole designs to earn with coins</figcaption></figure>
-    <figure><div class="nano leaf"><img loading="lazy" src="shots/goals.png" width="480" height="864" alt="The goals screen"></div><figcaption>Three goals at a time, always changing</figcaption></figure>
+    <figure><div class="nano purple"><img loading="lazy" src="shots/skins.png" width="480" height="864" alt="The hole designs screen"></div><figcaption>16 hole designs to earn with coins</figcaption></figure>
+    <figure><div class="nano pink"><img loading="lazy" src="shots/goals.png" width="480" height="864" alt="The goals screen"></div><figcaption>Three goals at a time, always changing</figcaption></figure>
     <figure><div class="nano slate"><img loading="lazy" src="shots/result.png" width="480" height="864" alt="The results screen after a win"></div><figcaption>Levels that open new cities</figcaption></figure>
   </div>
-  <p class="note">Every picture here was drawn by the game's own code at the nano's real 240 × 432 resolution, on a Mac. The players around them are drawings.</p>
+  <p class="note">Every picture here was drawn by the game's own code at the nano's real 240 × 432 resolution, on a Mac. The iPods around them are a mockup.</p>
 </section>
 
 <section id="check" class="band">
@@ -103,7 +106,7 @@
     <article>
       <h3>You already have NanoApps</h3>
       <ol>
-        <li><a href="https://github.com/srg-sphynx/GulpCity/releases/download/v1.0.0/Gulp-City-v1.0.0.zip">Download Gulp City</a> and unzip it.</li>
+        <li><a href="https://github.com/srg-sphynx/GulpCity/releases/download/v1.1.0/Gulp-City-v1.1.0.zip">Download Gulp City</a> and unzip it.</li>
         <li>Connect the iPod. It appears as a disk in Finder or File Explorer.</li>
         <li>Copy the whole <code>Gulp City.nanoapp</code> folder into the iPod's <code>Apps</code> folder.</li>
         <li>Eject the iPod and unplug it.</li>
@@ -128,6 +131,8 @@
   <details><summary>The icon doesn't appear</summary><p>Check that the folder sits directly inside <code>Apps</code> and is still called <code>Gulp City.nanoapp</code>, with three files in it. Then open Settings and go Home, or restart the iPod.</p></details>
   <details><summary>The iPod restarts when I open it</summary><p>Please <a href="https://github.com/srg-sphynx/GulpCity/issues">open an issue</a>. Say which model you have, how far it got, and attach <code>Data/GulpCity/log.txt</code> if it exists. To remove the game, delete its folder from <code>Apps</code>.</p></details>
   <details><summary>No added apps open any more</summary><p>In NanoApps release da072f0, leaving an app through Now Playing can stop other added apps from opening. Restarting the iPod clears it: hold Home and Sleep/Wake together until the screen goes dark.</p></details>
+  <details><summary>Tilting feels off-centre</summary><p>The game learns how you hold the iPod during the 3-2-1 countdown. Hold it the way you want to play until GO. Pausing and resuming sets it again. If tilting goes the wrong way up and down, you have version 1.0.0: <a href="https://github.com/srg-sphynx/GulpCity/releases/latest">get the newest one</a>.</p></details>
+  <details><summary>Does the browser version save?</summary><p>Yes, in that browser only. It doesn't share progress with your iPod, and nothing is sent anywhere.</p></details>
   <details><summary>There's no sound</summary><p>The game is silent on purpose, so it won't use your headphones.</p></details>
   <details><summary>Is there an iPhone version?</summary><p>Not yet. The game itself is separate from the iPod code so that it can move there later.</p></details>
 </section>
@@ -137,7 +142,7 @@
     <h2>Under the street</h2>
     <p class="lead">The game is plain C with no operating system calls and no memory allocation. It hands back a list of triangles, and a thin layer draws them.</p>
     <dl class="facts"><div><dt>Triangles a frame, at most</dt><dd>1,250</dd></div><div><dt>App size</dt><dd>223 KB</dd></div><div><dt>3D models</dt><dd>50</dd></div><div><dt>Test frames a run</dt><dd>330,000+</dd></div></dl>
-    <p>The nano's graphics chip restarts the iPod if a frame asks too much of it, so the renderer refuses to send one that does. <a href="https://github.com/srg-sphynx/GulpCity#build-it-yourself">Build it yourself</a> or <a href="https://github.com/srg-sphynx/GulpCity/blob/main/CONTRIBUTING.md">help out</a>.</p>
+    <p>The same C code runs on the iPod and, compiled to WebAssembly, on this page. The nano's graphics chip restarts the iPod if a frame asks too much of it, so the renderer refuses to send one that does. <a href="https://github.com/srg-sphynx/GulpCity#build-it-yourself">Build it yourself</a> or <a href="https://github.com/srg-sphynx/GulpCity/blob/main/CONTRIBUTING.md">help out</a>.</p>
   </div>
 </section>
 </main>
@@ -147,6 +152,6 @@
   <p>Not affiliated with or endorsed by Apple. iPod, iPod nano, iPhone and Lightning are trademarks of Apple Inc.</p>
 </footer>
 <div class="hud" aria-hidden="true"><span id="size">SIZE 1</span><i><b id="fill"></b></i><span id="score">0</span></div>
-<script src="site.js"></script>
+<script type="module" src="site.js"></script>
 </body>
 </html>

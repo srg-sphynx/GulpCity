@@ -1,0 +1,8 @@
+* { box-sizing: border-box; } html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; background: #2a1b78; color: #fff; font: 700 1rem/1.4 ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI", system-ui, sans-serif; overflow: hidden; -webkit-user-select: none; user-select: none; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 48px; padding: max(.4rem, env(safe-area-inset-top)) 1rem .4rem; } header a { color: #ffe14d; padding: .5rem 0; }
+button { font: inherit; border: 0; border-radius: 12px; padding: .55rem 1rem; background: #2b9d4c; color: #fff; } :focus-visible { outline: 3px solid #ff4fa3; outline-offset: 2px; }
+main { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .7rem; padding-bottom: 1rem; }
+.nano { --w: min(92vw, calc((100dvh - 118px) * .5375)); } canvas { touch-action: none; } canvas:focus { outline: none; } #how { margin: 0; text-align: center; padding: 0 1rem; } #how:empty { display: none; }
+/* On a phone the phone is the player, so the game gets the whole screen. */
+@media (pointer: coarse) and (max-width: 700px) { .nano { width: 100%; height: 100%; aspect-ratio: auto; filter: none; } .nano::after { display: none; } .nano > canvas { left: 0; top: 0; width: 100%; height: 100%; } main { padding: 0; gap: 0; } #how { position: fixed; bottom: 4.5rem; background: rgb(26 15 82 / .94); padding: .6rem 1rem; border-radius: 12px; pointer-events: none; } }

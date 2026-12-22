@@ -20,7 +20,7 @@ typedef struct {
 static save_t sv, sv_out;
 static struct {
     gc_config cfg; int screen, prev, dirty, uploads; uint32_t last_ms, seed; float acc, st, t;   /* st: seconds on this screen */
-    float cx, cz, across, menu_t, jx, jy, rest_x, rest_y; int joy, rested, lead, beeped;
+    float cx, cz, across, menu_t, jx, jy, now[3], rest[3]; int joy, felt, lead, beeped;
     int res_coins, res_xp, res_rank, res_pct, res_stars, res_level, res_best, goal_was[3], reset; float show; uint32_t frame; int ui_tris, ui_screen, ui_lost;
 } gm;
 static uint16_t tex_px[ATLAS_W * ATLAS_H];
@@ -85,7 +85,7 @@ static void demo(void) { start_round(CLASSIC, sv.theme, sv.skin, "", 8, reseed()
 static void begin(void)
 {
     start_round(sv.mode, sv.theme, sv.skin, PLAYER[sv.name & 7], (float)player_level(), reseed(), 0);
-    gm.cx = ho[0].x; gm.cz = ho[0].z; gm.across = 34; gm.acc = 0; gm.joy = 0; gm.rested = 0;
+    gm.cx = ho[0].x; gm.cz = ho[0].z; gm.across = 34; gm.acc = 0; gm.joy = 0;
     for (int i = 0; i < 3; i++) gm.goal_was[i] = 0;
     go(S_COUNT);
 }
@@ -157,16 +157,33 @@ const uint16_t *gc_texture(int id, int *w, int *h, int *alpha)
 }
 
 /* ---- in the round ---- */
+/* Where gravity points, smoothed. Shakes and knocks are left out: they are not about 1 g. */
+static void feel(const gc_input *in, float dt)
+{
+    float v[3] = { in->tilt_x, in->tilt_y, in->tilt_z }, l = root(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]), k = gm.felt ? minf(1, dt * 14) : 1;
+    if (!in->has_tilt || !(l > .6f && l < 1.5f)) return;
+    for (int i = 0; i < 3; i++) {
+        gm.now[i] = lerpf(gm.now[i], v[i] / l, k);
+        /* level is however it is held on the way in; a head start in the countdown hardly shifts it */
+        if (gm.screen != S_PLAY || !gm.felt) gm.rest[i] = gm.screen == S_COUNT && gm.st > .1f && gm.felt ? lerpf(gm.rest[i], gm.now[i], minf(1, dt)) : gm.now[i];
+    }
+    gm.felt = 1;
+}
+/* How far it has turned since the round began, however it was held then: sideways, and about
+ * the screen's level axis (sines, so 15 degrees is .26). Towards the player is down. */
+static void lean(float *x, float *y)
+{
+    const float *n = gm.now, *r = gm.rest; float l;
+    if (!gm.felt) { *x = *y = 0; return; }
+    *x = (n[0] - r[0]) / .26f; *y = (n[1] * r[2] - n[2] * r[1]) / .26f; l = root(*x * *x + *y * *y);
+    if (l < .1f) *x = *y = 0; else { float k = minf(1, (l - .1f) / .9f) / l; *x *= k; *y *= k; }     /* starts gently, no jump at the edge */
+}
 static void controls(const gc_input *in)
 {
     hole_t *h = &ho[0];
     if (gm.screen != S_PLAY || !h->alive) { gm.joy = 0; h->dx = h->dz = 0; return; }
     if (sv.tilt && in->has_tilt) {
-        float x, y, l;
-        if (!gm.rested) { gm.rest_x = in->tilt_x; gm.rest_y = in->tilt_y; gm.rested = 1; }
-        x = (in->tilt_x - gm.rest_x) / .28f; y = (in->tilt_y - gm.rest_y) / .28f; l = root(x * x + y * y);
-        if (l < .12f) x = y = 0; else if (l > 1) { x /= l; y /= l; }
-        h->dx = lerpf(h->dx, x, .4f); h->dz = lerpf(h->dz, y, .4f);
+        float x, y; lean(&x, &y); h->dx = x; h->dz = y;
     }
     if (ui.down) {
         float x = (float)ui.x / ui.s, y = (float)ui.y / ui.s, dx, dy, l;
@@ -236,7 +253,7 @@ static void hud(void)
     if (!h->alive && sv.mode != BATTLE && gm.screen == S_PLAY) { fill(0, 0, ui.w, ui.h, 0x3a0f3f, 0x3a0f3f, .35f); layer(); text(ui.w / 2, ui.h * .42f, 1, 1.1f, 0xff8f80, 1, MID, "SWALLOWED!"); text(ui.w / 2, ui.h * .42f + 24, 0, 1.1f, WHITE, 1, MID, str("BACK IN %d", (int)(h->back + .99f))); }
     if (!sv.seen && gm.screen == S_PLAY && g.t < 9 && h->eaten < 3) {
         float a = gm.t * 2.4f, x = ui.w / 2 + cosine(a) * 26, py = ui.h * .74f + sine(a) * 12;
-        pic(A_HAND, x + 3, py + 8, 34, 34, WHITE, 1); text(ui.w / 2, ui.h * .74f - 34, 0, 1.15f, WHITE, 1, MID, sv.tilt ? "TILT TO MOVE" : "DRAG ANYWHERE TO MOVE"); text(ui.w / 2, ui.h * .74f - 20, 0, 1, 0xd5dcff, 1, MID, "EAT SMALL THINGS FIRST");
+        pic(A_HAND, x + 3, py + 8, 34, 34, WHITE, 1); text(ui.w / 2, ui.h * .74f - 34, 0, 1.15f, WHITE, 1, MID, sv.tilt && gm.felt ? "TILT TO MOVE" : "DRAG ANYWHERE TO MOVE"); text(ui.w / 2, ui.h * .74f - 20, 0, 1, 0xd5dcff, 1, MID, "EAT SMALL THINGS FIRST");
     }
 }
 
@@ -330,7 +347,7 @@ static void paused(void)
 {
     float y = ui.h / 2 - 96; fill(0, 0, ui.w, ui.h, 0x1a1050, 0x1a1050, .6f); layer();
     panel(28, y, ui.w - 56, 186, 0x4b3cb0); text(ui.w / 2, y + 22, 1, 1.2f, WHITE, 1, MID, "PAUSED");
-    if (button(42, y + 44, ui.w - 84, 38, 0x3fc463, A_PLAY, 1, "RESUME")) { gm.rested = 0; go(gm.prev == S_COUNT || g.t <= 0 ? S_COUNT : S_PLAY); return; }
+    if (button(42, y + 44, ui.w - 84, 38, 0x3fc463, A_PLAY, 1, "RESUME")) { go(gm.prev == S_COUNT || g.t <= 0 ? S_COUNT : S_PLAY); return; }
     if (button(42, y + 92, ui.w - 84, 34, 0x2fa8ff, A_AGAIN, 1, "RESTART")) { begin(); return; }
     if (button(42, y + 136, ui.w - 84, 34, 0xff5d7a, A_HOME, 1, "QUIT")) { demo(); go(S_TITLE); }
 }
@@ -371,7 +388,7 @@ const gc_list *gc_frame(const gc_input *in)
     if (ui.down) { ui.x = in->x; ui.y = in->y; if (!ui.was) { ui.px = ui.x; ui.py = ui.y; } } else if (ui.was) ui.tap = 1;
     if (gm.show > 0) gm.show = maxf(0, gm.show - dt); else if (gm.show < 0) gm.show = minf(0, gm.show + dt);
 
-    controls(in);
+    feel(in, dt); controls(in);
     city = gm.screen < S_SKINS;
     if (city && gm.screen != S_PAUSE && gm.screen != S_COUNT) {
         float rate = gm.screen == S_OVER ? .3f : 1;
