@@ -44,13 +44,13 @@ int main(void)
 {
     gl_app_init(); run(N_TEX * 3 + 8); OK(upl == N_TEX, "all textures loaded"); OK(gm.screen == S_TITLE, "title"); run(60);
     sv.coins = 300; tapn(36, 386); OK(gm.screen == S_SKINS, "holes screen"); tapn(90, 80); OK(sv.skin == 1, "bought"); OK(fl[0] > 0, "saved"); tapn(24, 23); tapn(120, 327); OK(gm.screen == S_COUNT, "play"); run(200);
-    for (int i = 0; i < 9000; i++) { T[0] = 120 + (int)(50 * sinf(i * .013f)); T[1] = 300 + (int)(50 * cosf(i * .009f)); T[2] = i % 400 > 5; if (i == 1500) give(0, 700); if (i == 4000) give(0, 1500); run(1); } T[2] = 0; run(300); OK(gm.screen == S_RESULT, "finished"); OK(sv.games == 1, "counted"); OK(refused == 0, "a frame was refused");
+    for (int i = 0; i < 9000 && gm.screen < S_OVER; i++) { T[0] = 120 + (int)(50 * sinf(i * .013f)); T[1] = 300 + (int)(50 * cosf(i * .009f)); T[2] = i % 400 > 5; if (i == 1500) give(0, 700); if (i == 4000) give(0, 1500); run(1); } T[2] = 0; run(300); OK(gm.screen == S_RESULT, "finished"); OK(sv.games == 1, "counted"); OK(refused == 0, "a frame was refused");
     OK(fl[2] > 0, "log"); printf("  log: %.*s", fl[2] > 0 ? fl[2] : 0, (char *)fs[2]);
     { int c = sv.coins, st = (int)sv.stamp, x; relaunch(); OK(sv.coins == c && (int)sv.stamp == st && sv.skin == 1, "save read back"); x = sv.coins;
       crash = 1; gm.dirty = 1; sv.coins += 5; run(1); crash = 0; relaunch(); OK(sv.coins == x, "a half-written save falls back to the one before"); gm.dirty = 1; run(1); relaunch(); OK(sv.coins == x, "and saving goes on"); }
     /* the sensor's own numbers: held at 40 degrees, then the top edge raised, lowered, and each side dipped */
     for (int k = 0; k < 4; k++) {
-        static const int UP[] = { 14, -14, 0, 0 }, RIGHT[] = { 0, 0, 14, -14 }; float u = .698f, r; sv.tilt = 1; sv.mode = SOLO; sv.theme = 0; A[0] = 0; A[1] = (int)(-1000 * sinf(u)); A[2] = (int)(1000 * cosf(u)); begin(); run(200);
+        static const int UP[] = { 14, -14, 0, 0 }, RIGHT[] = { 0, 0, 14, -14 }; float u = .698f, r; sv.tilt = 1; sv.mode = GOLD; sv.theme = 0; A[0] = 0; A[1] = (int)(-1000 * sinf(u)); A[2] = (int)(1000 * cosf(u)); begin(); run(200);
         u += (float)UP[k] * .01745f; r = (float)RIGHT[k] * .01745f; A[0] = (int)(-1000 * sinf(r)); A[1] = (int)(-1000 * sinf(u) * cosf(r)); A[2] = (int)(1000 * cosf(u) * cosf(r)); run(40);
         OK(UP[k] ? ho[0].dz * (float)UP[k] > 6 : ho[0].dx * (float)RIGHT[k] > 6, "tilting moves it the way it leans"); }
     printf("iPod layer against stand-ins:  %d failed; most %d triangles, %d draws a frame\n", fails, maxt, maxd); return fails != 0;

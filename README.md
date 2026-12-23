@@ -11,20 +11,22 @@ An original 3D game for the 7th generation iPod nano, running on <a href="https:
 
 <p align="center"><b><a href="https://srg-sphynx.github.io/GulpCity/play/">Play in your browser</a> · <a href="https://srg-sphynx.github.io/GulpCity/">Website</a> · <a href="https://github.com/srg-sphynx/GulpCity/releases">Download</a> · <a href="#install">Install</a> · <a href="#build-it-yourself">Build</a></b></p>
 
-![Gulp City in Downtown, Dusty Gulch, Sugar Hills and Moon Base](docs/lineup.png)
+![Dino Valley, Bonewood, a Gold Rush in Sugar Hills and the Kraken going down](docs/lineup.png)
 
 > [!NOTE]
-> **Versions up to 1.0.0 have been played on a real iPod nano 7 (2012 model).** 1.2.0 passes every automatic test and still needs its first try on one. The 2015 model hasn't been tried yet. If you have one, please [tell us how it goes](https://github.com/srg-sphynx/GulpCity/issues/new/choose).
+> **Versions up to 1.0.0 have been played on a real iPod nano 7 (2012 model).** 1.3.0 passes every automatic test and still needs its first try on one. The 2015 model hasn't been tried yet. If you have one, please [tell us how it goes](https://github.com/srg-sphynx/GulpCity/issues/new/choose).
 
 ## The game
 
-<img src="docs/gameplay.gif" width="240" align="right" alt="Gameplay in all seven cities">
+<img src="docs/gameplay.gif" width="240" align="right" alt="Gameplay in all nine places">
 
-Start with traffic cones, grow, and finish with skyscrapers.
+Start with traffic cones, grow, and finish with the Kraken.
 
-- **Six modes:** Classic (biggest after 2 minutes), Battle (last hole standing), Solo (eat as much as you can), Rush (every bite wins time), Wish List (find what it asks for) and Relax (no clock)
-- **Seven cities:** Downtown, then Sunny Bay, Snowville, Neon Night, Dusty Gulch, Sugar Hills and Moon Base, one per level
-- **82 kinds of 3D objects** that rock, topple, roll, get knocked about and fall in, slowly on the moon
+- **Four modes:** Journey (three goals open the next place), Battle (be the biggest of eight), Ultimate (grow until you can swallow the landmark) and Black Hole (start huge and eat it all)
+- **Six twists** for a quick round: Monster Night, Gold Rush, Bomb Squad, Floaty, Rush and Wish List. One of them pays extra each day
+- **Nine places:** Downtown, Bonewood, Sunny Bay, Dino Valley, Snowville, Whirligig Park, Neon Night, Dusty Gulch and Sugar Hills, each with a landmark of its own
+- **Giants** that walk the streets: skeletons, dinosaurs, robots, a crab, an elephant and more
+- **113 kinds of 3D objects** that rock, topple, roll, get knocked about and fall in
 - **Four power-ups:** Magnet, Turbo, Giant and Freeze
 - **Seven rivals** that hunt smaller holes and run from bigger ones
 - **24 hole designs**, changing goals, player levels and records
@@ -35,7 +37,7 @@ Start with traffic cones, grow, and finish with skyscrapers.
 
 <br clear="right">
 
-![The title, hole designs, a Wish List round and the settings](docs/menus.png)
+![The title, the goals of a place, the hole designs and the settings](docs/menus.png)
 
 <sub>The game's own code drew these pictures on a Mac at the nano's 240 × 432 resolution. The iPods around them are a mockup.</sub>
 
@@ -43,14 +45,14 @@ Start with traffic cones, grow, and finish with skyscrapers.
 
 | iPod | Works? | Notes |
 |---|---|---|
-| nano 7, 2012 model | Yes | Tested on a real one. Came with software 1.0.x |
+| nano 7, 2012 model | Yes | 1.0 was played on a real one. Came with software 1.0.x |
 | nano 7, 2015 model | Untested | NanoApps uses the same system and app files on it, so it should work. Came with software 1.1.x |
 | nano 1 to 6, classic, shuffle, touch | No | NanoApps doesn't support them |
 
 You also need:
 
 - **[NanoApps](https://github.com/nfzerox/NanoApps)** on the iPod. It is based on Apple's 1.1.2 software. Gulp City was built against release `da072f0` (19 December 2026).
-- A computer that shows the iPod as a disk (Mac or Windows), a Lightning cable that carries data, and about 500 KB free.
+- A computer that shows the iPod as a disk (Mac or Windows), a Lightning cable that carries data, and about 600 KB free.
 
 To see an iPod's software version, open Settings > General > About.
 

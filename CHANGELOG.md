@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.3.0 (23 December 2026)
+
+New
+
+- Three places: Bonewood, Dino Valley and Whirligig Park. Every place is open from the start, except on the Journey
+- Giants walk the streets, with legs that move: skeletons, dinosaurs, robots, a crab, a duck, an elephant and more. They kick things aside, people run from them, and they turn back from a hole that could take them
+- A landmark in every place, among them the Kraken, the Yeti, the Volcano and the Bone King
+- Four modes: Journey (three goals open the next place), Battle, Ultimate (swallow the landmark, and the neighbourhood goes with it) and Black Hole (start huge and pull everything in)
+- Six twists for a quick round: Monster Night, Gold Rush, Bomb Squad and Floaty join Rush and Wish List. One of them pays 100 coins extra each day
+- Every power-up shows around the hole in its own way
+- 40 new kinds of objects, for 113 in all
+
+Changed
+
+- Battle now has a clock: the biggest after two and a half minutes wins, and whoever is swallowed in the last 40 seconds stays out
+- Classic is part of Battle; Solo and Relax are part of Black Hole. The better record of each is kept
+- Moon Base is gone, along with its records
+- Buildings only shudder when the hole is nearly big enough for them
+- Star targets for Rush and Wish List are lower
+
+Saves from every earlier version carry over.
+
 ## 1.2.0 (22 December 2026)
 
 New

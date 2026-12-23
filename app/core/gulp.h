@@ -12,7 +12,7 @@
 typedef struct { float x, y, z, w, u, v; uint32_t rgba; } gc_vtx;   /* rgba: r in the low byte, premultiplied */
 /* _S: the same picture at half size, for when the camera is far away. Ground: one per city;
  * world: day and night. */
-enum { N_CITIES = 7, TEX_GROUND = 0, TEX_GROUND_S = N_CITIES, TEX_WORLD = 2 * N_CITIES, TEX_WORLD_S = TEX_WORLD + 2, TEX_UI = TEX_WORLD + 4, TEX_ART, N_TEX };
+enum { N_CITIES = 9, TEX_GROUND = 0, TEX_GROUND_S = N_CITIES, TEX_WORLD = 2 * N_CITIES, TEX_WORLD_S = TEX_WORLD + 2, TEX_UI = TEX_WORLD + 4, TEX_ART, N_TEX };
 typedef struct {
     uint8_t  tex, blend, depth;             /* depth: test, and write unless blending; blend: premultiplied over */
     uint16_t v0, nv, i0, ni;                /* indices are into the whole frame's vertices */

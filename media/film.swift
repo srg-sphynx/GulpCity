@@ -19,7 +19,7 @@ raw.withUnsafeBytes { (p: UnsafeRawBufferPointer) in
     }
 }
 input.markAsFinished(); let done = DispatchSemaphore(value: 0); writer.finishWriting { done.signal() }; done.wait()
-let keep = (0..<count).filter { $0 % 2 == 0 && ($0 % 75) >= 15 && ($0 % 75) < 60 }
+let keep = (0..<count).filter { $0 % 2 == 0 && ($0 % 75) >= 20 && ($0 % 75) < 58 }
 let gif = CGImageDestinationCreateWithURL(URL(fileURLWithPath: CommandLine.arguments[3]) as CFURL, UTType.gif.identifier as CFString, keep.count, nil)!
 CGImageDestinationSetProperties(gif, [kCGImagePropertyGIFDictionary: [kCGImagePropertyGIFLoopCount: 0]] as CFDictionary)
 for f in keep {

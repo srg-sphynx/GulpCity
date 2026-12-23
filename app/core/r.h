@@ -217,6 +217,7 @@ static float  m_sx[256], m_sy[256];
 static gc_vtx m_v[256];
 static uint8_t m_code[256], m_have[256];
 static int16_t m_slot[256];
+static float  r_swing;                              /* how far the legs are out, forwards per metre down: set before each r_model */
 /* rot: model to world, row by row; paint: 0xRRGGBB for the tinted faces; pit: how far down
  * the light reaches, 0 when above ground; alpha < 1 is for the blended pass. */
 static void r_model(int id, const float pos[3], const float rot[9], float scale, uint32_t paint, float pit, float alpha, float glow)
@@ -229,7 +230,8 @@ static void r_model(int id, const float pos[3], const float rot[9], float scale,
     if (!++serial) { for (int i = 0; i < N_NORMALS; i++) lit_at[i] = 0; serial = 1; }
     for (int i = 0; i < 9; i++) r[i] = rot[i] * k;
     for (int i = 0; i < m->nv; i++) {
-        float x = mv[i].x, y = mv[i].y, z = mv[i].z;
+        float x = mv[i].x, y = mv[i].y, z = mv[i].z; int limb = mv[i].limb;
+        if (limb && r_swing != 0) z += (limb == 1 || limb == 4 ? r_swing : -r_swing) * ((float)(limb < 3 ? m->hip : m->arm) - y);      /* each hangs from its joint; arms go against the legs */
         float wx = X + r[0] * x + r[1] * y + r[2] * z, wy = Y + r[3] * x + r[4] * y + r[5] * z, wz = Z + r[6] * x + r[7] * y + r[8] * z;
         float w = -wy * cam.sp - wz * cam.cp, iw; gc_vtx *o = &m_v[i]; int c;
         o->x = wx * cam.fx; o->y = (wy * cam.cp - wz * cam.sp) * cam.fy; o->z = w * cam.za + cam.zb; o->w = w;

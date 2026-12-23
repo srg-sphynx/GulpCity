@@ -42,33 +42,34 @@ int main(int c, char **v)
     for (int f = 0; f < 2; f++) { fprintf(out, "static const glyph_t FONT%d[%d] = {", f, N_CHARS); for (int k = 0; k < N_CHARS; k++) { glyph g = (f ? GL_B : GL_S)[k]; fprintf(out, "{%d,%d,%d,%d,%d},", g.x, g.y, g.w, g.h, (int)(g.adv * 4 + .5f)); } fprintf(out, "};\n"); }
     fprintf(out, "enum {"); for (int k = 0; k < n_art; k++) fprintf(out, " A_%s,", ART[k].name); fprintf(out, " N_ART };\ntypedef struct { uint8_t x, y, w, h; } art_t;\nstatic const art_t ART[N_ART] = {"); for (int k = 0; k < n_art; k++) fprintf(out, "{%d,%d,%d,%d},", ART[k].x, ART[k].y, ART[k].w, ART[k].h); fprintf(out, "};\n");
 
-    fprintf(out, "/* x, y, z in 1/64 m; u, v in texels; n: index into NORMALS; f: 1 = tinted */\ntypedef struct { int16_t x, y, z; uint8_t u, v, n, r, g, b, f, pad; } mvert_t;\n");
+    fprintf(out, "/* x, y, z in 1/64 m; u, v in texels; n: index into NORMALS; f: 1 = tinted; limb: 1, 2 legs, 3, 4 arms */\ntypedef struct { int16_t x, y, z; uint8_t u, v, n, r, g, b, f, limb; } mvert_t;\n");
     fprintf(out, "enum {"); for (int m = 0; m < N_MODELS; m++) fprintf(out, " M_%s,", MODELS[m].name); fprintf(out, " N_MODELS };\n");
-    int tv = 0, ti = 0; static char meta[1 << 16]; char *q = meta;
+    int tv = 0, ti = 0; static char meta[1 << 16]; char *q = meta; int bad = 0;
     b += sprintf(b, "static const mvert_t MVERT[] = {\n"); static char ib[1 << 18]; char *ip = ib; int worst = 0;
     for (int m = 0; m < N_MODELS; m++) {
-        nmv = nmi = 0; tint_on = 0; MODELS[m].f();
+        nmv = nmi = 0; tint_on = limb_on = 0; MODELS[m].f();
         /* the tall ones are drawn to scale but stand shorter, or they would hide the street */
-        static const struct { const char *n; float k; } SHORT[] = { { "BRICK", .8f }, { "OFFICE", .72f }, { "NEON", .76f }, { "TOWER", .64f }, { "SKY", .58f }, { "WHEEL", .86f }, { "CRANE", .86f }, { "LIGHTHOUSE", .85f }, { "XMAS", .9f }, { "MESA", .8f }, { "GUMBALL", .84f }, { "ROCKET", .9f } };
-        for (int j = 0; j < 12; j++) if (!strcmp(SHORT[j].n, MODELS[m].name)) for (int k = 0; k < nmv; k++) MV[k].y *= SHORT[j].k;
-        if (nmv > 255) { fprintf(stderr, "%s: %d corners is too many\n", MODELS[m].name, nmv); return 1; }
+        static const struct { const char *n; float k; } SHORT[] = { { "BRICK", .8f }, { "OFFICE", .72f }, { "NEON", .76f }, { "TOWER", .64f }, { "SKY", .58f }, { "WHEEL", .86f }, { "CRANE", .86f }, { "LIGHTHOUSE", .85f }, { "XMAS", .9f }, { "MESA", .8f }, { "GUMBALL", .84f }, { "CLOCK", .72f }, { "YETI", .8f }, { "MECHA", .76f }, { "CASTLE", .78f }, { "BONEKING", .8f }, { "VOLCANO", .84f } };
+        for (unsigned j = 0; j < sizeof SHORT / sizeof *SHORT; j++) if (!strcmp(SHORT[j].n, MODELS[m].name)) for (int k = 0; k < nmv; k++) MV[k].y *= SHORT[j].k;
+        float hip = 0, arm = 0; for (int k = 0; k < nmv; k++) { if (MV[k].limb == 1 || MV[k].limb == 2) hip = fmaxf(hip, MV[k].y); if (MV[k].limb > 2) arm = fmaxf(arm, MV[k].y); }      /* limbs hang from their highest point */
+        if (nmv > 255) { fprintf(stderr, "%s: %d corners is too many\n", MODELS[m].name, nmv); bad = 1; }
         float hx = 0, hz = 0, hy = 0;
         for (int k = 0; k < nmv; k++) {
-            mv *a = &MV[k]; int best = -1; float near = .2f;           /* the nearest direction already in the table */
+            mv *a = &MV[k]; int best = -1; float near = nn > 190 ? .34f : .2f;           /* the nearest direction already in the table */
             for (int j = 0; j < nn; j++) { float d = fabsf(NN[j][0] / 127.f - a->nx) + fabsf(NN[j][1] / 127.f - a->ny) + fabsf(NN[j][2] / 127.f - a->nz); if (d < near) { near = d; best = j; } }
             if (best < 0) { if (nn == 256) { fprintf(stderr, "too many normals\n"); return 1; } best = nn++; NN[best][0] = (signed char)(a->nx * 127); NN[best][1] = (signed char)(a->ny * 127); NN[best][2] = (signed char)(a->nz * 127); }
             hx = fmaxf(hx, fabsf(a->x)); hz = fmaxf(hz, fabsf(a->z)); hy = fmaxf(hy, a->y);
-            b += sprintf(b, "{%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,0},", (int)lrintf(a->x * 64), (int)lrintf(a->y * 64), (int)lrintf(a->z * 64), (int)lrintf(a->u), (int)lrintf(a->v), best, (int)(a->c.r * 255), (int)(a->c.g * 255), (int)(a->c.b * 255), a->tint);
+            b += sprintf(b, "{%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d},", (int)lrintf(a->x * 64), (int)lrintf(a->y * 64), (int)lrintf(a->z * 64), (int)lrintf(a->u), (int)lrintf(a->v), best, (int)(a->c.r * 255), (int)(a->c.g * 255), (int)(a->c.b * 255), a->tint, a->limb);
         }
         b += sprintf(b, "\n");
         for (int k = 0; k < nmi; k++) ip += sprintf(ip, "%d,%d,%d,", MI[k][0], MI[k][1], MI[k][2]);
         ip += sprintf(ip, "\n");
-        q += sprintf(q, "    { %d, %d, %d, %d, %.2ff, %.2ff, %.2ff, %.2ff, %d }, /* %s */\n", tv, nmv, ti, nmi, hx, hz, hy, MODELS[m].need, MODELS[m].pts, MODELS[m].name);
+        q += sprintf(q, "    { %d, %d, %d, %d, %.2ff, %.2ff, %.2ff, %.2ff, %d, %d, %d }, /* %s */\n", tv, nmv, ti, nmi, hx, hz, hy, MODELS[m].need, MODELS[m].pts, (int)(hip * 64), (int)(arm * 64), MODELS[m].name);
         tv += nmv; ti += nmi; if (nmi > worst) worst = nmi;
     }
     fprintf(out, "%s};\nstatic const uint8_t MTRI[] = {\n%s};\nstatic const int8_t NORMALS[%d][3] = {", buf, ib, nn);
     for (int j = 0; j < nn; j++) fprintf(out, "{%d,%d,%d},", NN[j][0], NN[j][1], NN[j][2]);
-    fprintf(out, "};\n#define N_NORMALS %d\ntypedef struct { uint16_t v0, nv, t0, nt; float hx, hz, h, need; int16_t pts; } model_t;\nstatic const model_t MODEL[N_MODELS] = {\n%s};\n", nn, meta);
-    fclose(out);
+    fprintf(out, "};\n#define N_NORMALS %d\ntypedef struct { uint16_t v0, nv, t0, nt; float hx, hz, h, need; int16_t pts, hip, arm; } model_t;\nstatic const model_t MODEL[N_MODELS] = {\n%s};\n", nn, meta);
+    fclose(out); if (bad) return 1;
     fprintf(stderr, "%d models: %d corners, %d triangles (largest %d), %d normals; %d bytes of models, %d of textures\n", N_MODELS, tv, ti, worst, nn, tv * 14 + ti * 3, total);
 }

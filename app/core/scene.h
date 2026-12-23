@@ -1,5 +1,11 @@
 /* scene.h: draws the city, the holes and everything in them. */
 
+#define WHITE_ 0xffffff
+static float atan2_(float y, float x)       /* near enough for drawing */
+{
+    float a = fabs_(x), b = fabs_(y), q = minf(a, b) / maxf(1e-6f, maxf(a, b)), r = q * (.9724f - .1919f * q * q);
+    if (b > a) r = PI / 2 - r; if (x < 0) r = PI - r; return y < 0 ? -r : r;
+}
 /* ---- hole designs ---- */
 enum { P_SOLID, P_TWO, P_INNER, P_RAINBOW, P_SPRINKLE, P_DOTS };        /* how the ring is coloured */
 enum { X_NONE, X_EARS, X_TEETH, X_PETALS, X_CROWN, X_SPIKES, X_RAYS };            /* what sticks out of it */
@@ -131,7 +137,7 @@ static void draw_ground(float t)
     int b0 = clampi((int)((cam.l) / BLOCK) - 1, 0, NB), b1 = clampi((int)(cam.r / BLOCK), 0, NB), a0 = clampi((int)(cam.n / BLOCK) - 1, 0, NB), a1 = clampi((int)(cam.s / BLOCK), 0, NB), far = cam.px < 3.3f;
     float dx = sine(t * .8f) * 1.6f, dz = cosine(t * .6f) * 1.6f;
     r_state((far ? TEX_GROUND_S : TEX_GROUND) + g.theme, 0, 1);
-    gy_ = 0; gcol = 0xffffffffu;
+    gy_ = 0; gcol = !g.night || g.theme == NEON ? 0xffffffffu : g.theme == SPOOKY ? pack_rgb(.86f, .84f, 1, 1) : pack_rgb(.5f, .5f, .78f, 1);
     for (int z = a0; z <= a1; z++) for (int x = b0; x <= b1; x++) {
         float X = (float)x * BLOCK, Z = (float)z * BLOCK;
         gquad(X, Z, ROAD, ROAD, 64, 0, 64, 64, 0, 0);
@@ -176,6 +182,16 @@ static void find_cuts(void)
     }
 }
 #define PIT 0x0d0822
+/* What is switched on shows round the hole, each in a way of its own; never more than 24 triangles. */
+static void aura(int what, uint32_t c, float w)
+{
+    float t = g.t, o = 1.04f + w; uint32_t a = hex(c, 1), b = hex(mixhex(c, WHITE_, .55f), 1);
+    if (what == MAGNET) for (int k = 0; k < 10; k++) { float A = (float)k * PI / 5, q = t * 1.3f + (float)(k & 1) * .5f, m; q -= (float)(int)q; m = o + .95f * (1 - q); rtri(cosine(A - .13f) * (m + .2f), sine(A - .13f) * (m + .2f), cosine(A + .13f) * (m + .2f), sine(A + .13f) * (m + .2f), cosine(A) * m, sine(A) * m, 0, b, a); }          /* arrows, all pointing in */
+    if (what == TURBO) for (int k = 0; k < 7; k++) { float A = atan2_(-ho[0].dz, -ho[0].dx) + (float)(k - 3) * .27f, q = t * 2.4f + (float)(k * 5 % 7) / 7, l; q -= (float)(int)q; l = o + .15f + q * .5f; rquad(cosine(A - .11f) * l, sine(A - .11f) * l, cosine(A + .11f) * l, sine(A + .11f) * l, cosine(A + .02f) * (l + .7f), sine(A + .02f) * (l + .7f), cosine(A - .02f) * (l + .7f), sine(A - .02f) * (l + .7f), b, a); }      /* streaks behind it */
+    if (what == GIANT) for (int k = 0; k < 12; k++) { float A = (float)k * PI / 6, B = A + PI / 6, q = t * .9f, m; q -= (float)(int)q; m = o + q * .6f; rquad(cosine(A) * m, sine(A) * m, cosine(B) * m, sine(B) * m, cosine(B) * (m + .2f * (1 - q) + .05f), sine(B) * (m + .2f * (1 - q) + .05f), cosine(A) * (m + .2f * (1 - q) + .05f), sine(A) * (m + .2f * (1 - q) + .05f), b, a); }                    /* a ring that swells */
+    if (what == FREEZE) for (int k = 0; k < 6; k++) { float A = (float)k * PI / 3 + t * .5f, c0 = cosine(A), s0 = sine(A); rquad((o) * c0 + s0 * .08f, (o) * s0 - c0 * .08f, (o) * c0 - s0 * .08f, (o) * s0 + c0 * .08f, 1.8f * c0 - s0 * .05f, 1.8f * s0 + c0 * .05f, 1.8f * c0 + s0 * .05f, 1.8f * s0 - c0 * .05f, b, a); for (int e = -1; e < 2; e += 2) rtri(1.32f * c0, 1.32f * s0, 1.5f * c0, 1.5f * s0, 1.7f * c0 - s0 * .3f * (float)e, 1.7f * s0 + c0 * .3f * (float)e, 0, a, b); }      /* a snowflake */
+    if (what == N_POWERS) for (int k = 0; k < 6; k++) { float A = (float)k * PI / 3 - t * 1.5f; for (int e = 0; e < 2; e++) { float m = o + .02f + (float)e * .34f, n = m + .34f, B = A + (float)e * .5f, C = B + .5f, d = .2f - .1f * (float)e, f = .1f - .09f * (float)e; rquad(cosine(B) * m, sine(B) * m, cosine(B + d) * m, sine(B + d) * m, cosine(C + f) * n, sine(C + f) * n, cosine(C) * n, sine(C) * n, e ? a : b, a); } }      /* arms that wind in */
+}
 static void draw_holes(void)
 {
     for (int i = 0, c = 0; i < n_ho && c < n_cut; i++) {
@@ -191,6 +207,8 @@ static void draw_holes(void)
         }
         rm.flat = 0; rm.x = h->x; rm.z = h->z; rm.r = r;
         ring_shape(h->skin, n, g.t, clampf(.17f - r * .006f, .08f, .16f) + (h->boost > 0 && ((int)(g.t * 10) & 1) ? .05f : 0));
+        if (h->power >= 0 && h->alive) aura(h->power, POWER_C[h->power], .16f);
+        else if (!i && g.playing && (g.mode == HOLE || g.mode == FLOATY || g.end > 0)) aura(N_POWERS, g.mode == FLOATY ? 0x8fe0ff : 0x8a5cff, .16f);
         c++;
     }
 }
@@ -209,11 +227,15 @@ static void turn_of(const obj_t *o, float r[9])
 static int16_t vis_next[MAXOBJ], vis_head[24]; static int n_ghost; static int16_t ghosts[12];
 static void draw_thing(int i, float alpha)
 {
-    obj_t *o = &ob[i]; const model_t *m = &MODEL[o->model]; float r[9], p[3] = { o->x, o->y, o->z };
+    obj_t *o = &ob[i]; const model_t *m = &MODEL[o->model]; float r[9], p[3] = { o->x, o->y, o->z }, big = 1, glow = 0;
     turn_of(o, r);
+    if (o->model == M_COIN && o->state == STILL) { float a = g.t * 3 + o->x * .3f + o->z * .3f, c = cosine(a), s = sine(a), ct = .6f, st = -.8f; r[0] = c; r[1] = s * st; r[2] = s * ct; r[3] = 0; r[4] = ct; r[5] = -st; r[6] = -s; r[7] = c * st; r[8] = c * ct; big = maxf(1.15f, cam.dist * .019f); glow = .3f; }          /* leaning back, so that its face is seen from above */
+    if (minds(o->model, ho[0].r)) glow = .12f + .16f * sine(g.t * 9);        /* a bomb that would hurt winks */
+    r_swing = (float)o->swing * (1 / 160.f);
     if (o->free) { float hc = mid_of(o->model); p[0] -= r[1] * hc; p[1] += hc - r[4] * hc; p[2] -= r[7] * hc; }      /* about its middle */
     else if (o->tilt > 0) { float f = o->edge, k = f * (1 - cosine(o->tilt)); p[0] += o->lx * k; p[2] += o->lz * k; p[1] += f * sine(o->tilt); }     /* about the edge of its base */
-    r_model(o->model, p, r, 1, o->paint, o->state == FALL ? ho[o->hole].r * 1.7f + m->h * .35f : 0, alpha, 0);
+    r_model(o->model, p, r, big, o->paint, o->state == FALL ? ho[o->hole].r * 1.7f + m->h * .35f : 0, alpha, glow);
+    r_swing = 0;
 }
 static void shadow_poly(const obj_t *o, float a)
 {
@@ -233,10 +255,10 @@ static void draw_city(int keep, int focus)
 {
     int limit = r_limit, c0 = clampi((int)((cam.l - 12) * .125f), 0, CELLS - 1), c1 = clampi((int)((cam.r + 12) * .125f), 0, CELLS - 1), d0 = clampi((int)((cam.n - 12) * .125f), 0, CELLS - 1), d1 = clampi((int)((cam.s + 20) * .125f), 0, CELLS - 1);
     int small = cam.px < 4.2f, n_shadow = 0; static int16_t shadow[600]; float tilt = cam.cp / cam.sp;
-    sun = g.theme == CANYON ? (light_t){ { -.42f, .66f, .62f }, .58f, .54f, { 1.08f, .99f, .88f } } : g.theme == MOON ? (light_t){ { -.5f, .62f, .6f }, .54f, .56f, { .96f, .98f, 1.1f } } : g.theme == SWEETS ? (light_t){ { -.42f, .72f, .55f }, .68f, .42f, { 1.05f, 1.f, 1.f } } : g.theme == NEON ? (light_t){ { -.42f, .72f, .55f }, .62f, .42f, { .92f, .9f, 1.12f } } : g.theme == SNOW ? (light_t){ { -.42f, .72f, .55f }, .66f, .42f, { .97f, 1.f, 1.06f } } : (light_t){ { -.42f, .72f, .55f }, .62f, .46f, { 1.03f, 1.f, .95f } };
+    sun = g.theme == CANYON ? (light_t){ { -.42f, .66f, .62f }, .58f, .54f, { 1.08f, .99f, .88f } } : g.night && g.theme != NEON ? (light_t){ { -.46f, .68f, .57f }, .56f, .42f, { .84f, .84f, 1.12f } } : g.theme == SWEETS ? (light_t){ { -.42f, .72f, .55f }, .68f, .42f, { 1.05f, 1.f, 1.f } } : g.theme == NEON ? (light_t){ { -.42f, .72f, .55f }, .62f, .42f, { .92f, .9f, 1.12f } } : g.theme == SNOW ? (light_t){ { -.42f, .72f, .55f }, .66f, .42f, { .97f, 1.f, 1.06f } } : (light_t){ { -.42f, .72f, .55f }, .62f, .46f, { 1.03f, 1.f, .95f } };
     r_limit = maxi(200, limit - keep);
     find_cuts(); draw_ground(g.t);
-    r_state((small ? TEX_WORLD_S : TEX_WORLD) + (g.theme == NEON), 0, 1);
+    r_state((small ? TEX_WORLD_S : TEX_WORLD) + (g.night != 0), 0, 1);
     draw_holes();
     for (int k = 0; k < N_PICKUPS && g.powers; k++) if (pu[k].wait <= 0) {
         float y = g.t * 2.2f + (float)k, c = cosine(y), s = sine(y), R[9] = { c, 0, s, 0, 1, 0, -s, 0, c }, P[3] = { pu[k].x, .55f + .2f * sine(g.t * 3 + (float)k), pu[k].z }, big = maxf(1, cam.dist * .02f);
@@ -247,7 +269,7 @@ static void draw_city(int keep, int focus)
     for (int cz = d0; cz <= d1; cz++) for (int cx = c0; cx <= c1; cx++) for (int i = head[cz * CELLS + cx]; i >= 0; i = ob[i].next) {
         obj_t *o = &ob[i]; const model_t *m = &MODEL[o->model]; float f = maxf(m->hx, m->hz), px = (foot(o->model) * 2 + m->h * .5f) * cam.px; int b;
         if (o->x + f < cam.l || o->x - f > cam.r || o->z + f < cam.n || o->z - f - m->h * tilt > cam.s) continue;
-        if (px < (r_limit > 3000 ? 3.f : 6.5f) && o->state != FALL) continue;
+        if (o->model == M_COIN || o->model == M_CHEST || o->model == M_BOMB) px = maxf(px, 26); else if (px < (r_limit > 3000 ? 3.f : 6.5f) && o->state != FALL) continue;
         if (focus >= 0 && m->h > 3.4f && o->state != FALL) {    /* would it stand in front of the player? */
             const hole_t *h = &ho[focus]; int hides = (fabs_(o->x - h->x) < m->hx && fabs_(o->z - h->z) < m->hz) || (o->z > h->z + h->r * .2f && o->z - m->hz - h->z - h->r * .3f < m->h * tilt * .95f && fabs_(o->x - h->x) < m->hx + h->r * .8f);
             o->ghost = clampf(o->ghost + (hides ? .12f : -.12f), 0, 1);
@@ -268,11 +290,11 @@ static void draw_city(int keep, int focus)
     for (int k = 0; k < n_shadow; k++) {
         const obj_t *o = &ob[shadow[k]]; const model_t *m = &MODEL[o->model]; float f = foot(o->model);
         if (r_tris + 4 > r_limit - n_ghost * 14) break;
-        if (m->need > 5 && o->model != M_WHEEL && o->model != M_STADIUM && o->model != M_XMAS) { if (o->tilt < .2f && !o->free) shadow_poly(o, .24f); }
+        if (m->need > 5 && o->model != M_WHEEL && o->model != M_STADIUM && o->model != M_XMAS && o->model != M_VOLCANO && o->model != M_KRAKEN) { if (o->tilt < .2f && !o->free) shadow_poly(o, .24f); }
         else if (o->free) { float lie = foot_of(o) * 1.3f, up = maxf(0, o->y); blob(o->x, .02f, o->z, lie * (1 + up * .1f), lie * .9f * (1 + up * .1f), A_GLOW, pack_rgb(.05f, .03f, .2f, .4f / (1 + up)), .002f); }
         else if (o->tilt < .5f) blob(o->x + minf(m->h * .1f, .8f), .02f, o->z - .1f, (fabs_(sine(o->yaw)) > .7f ? m->hz : m->hx) * 1.25f + f * .35f, (fabs_(sine(o->yaw)) > .7f ? m->hx : m->hz) * 1.15f + f * .3f, A_GLOW, pack_rgb(.05f, .03f, .2f, .42f), .002f);
     }
     for (int k = 0; k < 48; k++) if (bits[k].life > 0) { const bit_t *b = &bits[k]; float q = 1 - b->t / b->life; blob(b->x, b->y, b->z, b->size * (.5f + q * .5f), b->size * (.5f + q * .5f) / cam.sp, A_DISC, hex(b->c, minf(1, q * 2)), .004f); }
-    if (n_ghost) { r_state((small ? TEX_WORLD_S : TEX_WORLD) + (g.theme == NEON), 1, 1); for (int k = 0; k < n_ghost; k++) draw_thing(ghosts[k], 1 - .7f * ob[ghosts[k]].ghost); }
+    if (n_ghost) { r_state((small ? TEX_WORLD_S : TEX_WORLD) + (g.night != 0), 1, 1); for (int k = 0; k < n_ghost; k++) draw_thing(ghosts[k], 1 - .7f * ob[ghosts[k]].ghost); }
     r_limit = limit;
 }

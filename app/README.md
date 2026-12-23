@@ -4,14 +4,14 @@ You are a hole in a busy city. Swallow small things to grow, then cars, houses, 
 the other holes. No sound. An original game for the iPod nano (7th generation, 2012),
 written so that it can move to iPhone.
 
-- **Modes:** Classic (biggest after 2 minutes), Battle (last hole standing), Solo (eat as much as you can, for stars), Rush (every bite wins time), Wish List (find what it asks for), Relax (no clock)
-- **Cities:** Downtown, Sunny Bay, Snowville, Neon Night, Dusty Gulch, Sugar Hills, Moon Base (levels 2 to 7)
+- **Modes:** Journey, Battle, Ultimate, Black Hole; twists: Monster Night, Gold Rush, Bomb Squad, Floaty, Rush, Wish List. `RULE` and the lines above it in `core/world.h` hold their rules
+- **Places:** Downtown, Bonewood, Sunny Bay, Dino Valley, Snowville, Whirligig Park, Neon Night, Dusty Gulch, Sugar Hills. `PLACE`, `STAGE`, `LOCALS` and `MARK` give their order, goals, giants and landmarks
 - 24 hole designs to buy with coins, 3 changing goals, player levels, records; drag or tilt to move
 
 ## Layout
 | Folder | What |
 |---|---|
-| `art/` | Paints every texture, letter and icon and builds the 83 models. `make art` writes `core/assets.h` |
+| `art/` | Paints every texture, letter and icon and builds the 114 models. `make art` writes `core/assets.h` |
 | `core/` | The game: plain C, no OS or graphics calls. `core/gulp.h` is all a platform needs to know |
 | `nano/` | The iPod layer: OpenGL ES 1.1, touch, tilt, saves (`/Data/GulpCity`) |
 | `web/` | The browser version: `web/build.sh` compiles the same core to `docs/game/gulp.wasm` with clang alone |

@@ -1,5 +1,5 @@
 /* textures.h: what is painted on each atlas (256 x 128 texels, see canvas.h). */
-#define N_THEMES 7
+#define N_THEMES 9
 typedef struct { unsigned road, walk, curb, line, grass, grass2, plaza, plaza2, lot, sand, sand2, sea, sea2; } ground_t;
 static const ground_t GROUND[N_THEMES] = {
     /* downtown */ { 0x5f6675, 0xd8d3c8, 0xaaa69d, 0xfdf6e0, 0x86cb5f, 0x78bf55, 0xe6d8bf, 0xd3c2a4, 0x747b8a, 0xf0d9a0, 0xe3c98c, 0x3fa7e0, 0x6cc3f0 },
@@ -8,14 +8,16 @@ static const ground_t GROUND[N_THEMES] = {
     /* neon     */ { 0x2f2c55, 0x5a4f94, 0x7c6cc4, 0x5ff2ff, 0x2f7d7a, 0x287070, 0x6a4aa6, 0x7d59bd, 0x3a3568, 0x8b5fae, 0x7b52a0, 0x1b2a72, 0x3d5fd0 },
     /* canyon   */ { 0xa8856a, 0xe9c79a, 0xc79a6c, 0xfff0cf, 0xe6b877, 0xd9a562, 0xd99a6c, 0xc4845a, 0xb58f72, 0xf2cf92, 0xe4b970, 0xc96f45, 0xe08a5c },
     /* sweets   */ { 0x8d6152, 0xfff1dc, 0xffb3cf, 0xffffff, 0xb6efc4, 0x9fe3b3, 0xffd9e8, 0xffbfd8, 0xa5776a, 0xfff0c4, 0xffdf9e, 0xff9ac6, 0xffc4de },
-    /* moon     */ { 0x5d6280, 0xc9cddd, 0x8b90aa, 0x8ff4ff, 0xb4b7c9, 0xa2a5ba, 0xd9dce8, 0xbfc3d4, 0x6f7492, 0xc4c6d4, 0xacafc2, 0x17133b, 0x2a2460 },
+    /* bonewood */ { 0x4a4560, 0x8a7f9c, 0x655a7c, 0xe8d8ff, 0x5a7452, 0x4c6648, 0x7a6a94, 0x685a84, 0x565070, 0x8c7a72, 0x7a6862, 0x2f2a5c, 0x5a4ca0 },
+    /* dinosaur */ { 0xb08a5e, 0xd9bf86, 0xb89a62, 0xf5e6b8, 0x6fbf4a, 0x5cab3e, 0xcdb684, 0xb89e6a, 0xa8926c, 0xecd394, 0xdcbd74, 0x2f9fae, 0x6fd0c8 },
+    /* the fair */ { 0x8a7fae, 0xffe9c4, 0xff9fb4, 0xffffff, 0x9adf72, 0x88d062, 0xffd9a8, 0xffb98a, 0x9c92bc, 0xffe6a8, 0xffd27e, 0x3fb4f0, 0x86d8fa },
 };
 
 /* Cells: road 0,0 64x128 (8 m by 16 m); crossing 64,0; grass 128,0; plaza 192,0;
  *        car park 64,64; sand 128,64; sea 192,64. */
 static void paint_ground(int t)
 {
-    const ground_t *g = &GROUND[t]; int neon = t == 3, snow = t == 2, sweet = t == 5, moon = t == 6;
+    const ground_t *g = &GROUND[t]; int neon = t == 3, snow = t == 2, sweet = t == 5, spooky = t == 6, fair = t == 8;
     wipe(); rs = 7 + t;
     cell(0, 0, 64, 128);
     rect(0, 0, 64, 128, rgb(g->road));
@@ -26,6 +28,7 @@ static void paint_ground(int t)
         for (int k = 0; k < 16; k++) rect(x, k * 8, 10.5f, .7f, rgba(g->curb, .55f));
         rect(s ? 53.5f : 9, 0, 1.5f, 128, rgb(g->curb));
         if (neon) rect(s ? 52.3f : 10.5f, 0, 1.2f, 128, rgb(0xff4fd8));
+        if (fair) for (int k = 0; k < 16; k += 2) rect(s ? 53.5f : 9, k * 8, 1.5f, 8, rgb(0xff4f6d));      /* a kerb in stripes */
         if (snow) rrect(s ? 51 : 9.5f, -4, 3.5f, 136, 1.5f, rgb(0xf6fbff), rgb(0xf6fbff));
     }
     for (int k = 0; k < 5; k++) rrect(15 + k * 7.2f, 3, 4.4f, 13, .8f, rgb(g->line), rgb(g->line));     /* zebra crossing */
@@ -44,9 +47,11 @@ static void paint_ground(int t)
     cell(128, 0, 64, 64);
     rect(0, 0, 64, 64, rgb(g->grass));
     for (int k = 0; k < 9; k++) { float x = rnd() * 64, y = rnd() * 64; for (int q = 0; q < 9; q++) ell(x + (q % 3 - 1) * 64, y + (q / 3 - 1) * 64, 7 + k % 3 * 2, 5 + k % 2 * 2, rgba(g->grass2, .8f)); }
-    if (moon) for (int k = 0; k < 9; k++) {                 /* craters, not grass */
-        float x = 7 + (k % 3) * 21 + rnd() * 8, y = 7 + (k / 3) * 21 + rnd() * 8, r = 2 + rnd() * 4.6f;
-        ell(x, y + .7f, r + 1, r * .84f + 1, rgb(0xcfd2e0)); ell(x, y, r, r * .8f, rgb(0x8c90a8)); ell(x + .5f, y + r * .24f, r * .76f, r * .5f, rgb(0x9da1b6));
+    if (spooky) for (int k = 0; k < 26; k++) {              /* dry leaves, and mist */
+        static const unsigned c[4] = { 0xd9772e, 0xb8542a, 0xe0a83c, 0x8a5a3a }; float x = 4 + rnd() * 56, y = 4 + rnd() * 56, q = rnd() * 6.28f; if (k < 4) ell(x, y, 9, 4, rgba(0xc8b8ff, .1f));
+        line(x, y, x + cosf(q) * 1.9f, y + sinf(q) * 1.5f, 1.7f, rgb(c[k % 4])); if (k % 3 == 0) line(x + 4, y, x + 4.6f, y - 2.6f, .8f, rgb(0x40583e));
+    } else if (fair) for (int k = 0; k < 30; k++) {         /* confetti on the grass */
+        static const unsigned c[5] = { 0xff5a7a, 0xffd23c, 0x5fc8ff, 0xffffff, 0xb98cff }; float x = 3 + rnd() * 58, y = 3 + rnd() * 58; rect(x, y, 1.7f, 1.3f, rgb(c[k % 5]));
     } else if (sweet) for (int k = 0; k < 26; k++) {        /* sprinkles */
         static const unsigned c[5] = { 0xff6fa8, 0xffd23c, 0x5fc8ff, 0xffffff, 0xb98cff }; float x = 3 + rnd() * 58, y = 3 + rnd() * 58, q = rnd() * 6.28f;
         line(x, y, x + cosf(q) * 2.4f, y + sinf(q) * 2.4f, 1.3f, rgb(c[k % 5]));
@@ -77,7 +82,6 @@ static void paint_ground(int t)
     rect(0, 0, 64, 64, rgb(g->sea));
     for (int k = 0; k < 11; k++) {
         float x = 4 + rnd() * 40, y = 3 + k * 5.6f, w = 8 + rnd() * 10;
-        if (moon) { disc(x, y, .5f + rnd() * .7f, rgb(k % 3 ? 0xffffff : 0x9fe8ff)); disc(x + w, y + 2.6f, .6f, rgb(k & 1 ? 0xffe9a0 : 0xffffff)); continue; }   /* there is no sea: stars */
         for (float q = 0; q < w; q += .5f) disc(x + q, y + sinf(q * .7f) * .9f, .65f, rgba(g->sea2, .85f));
     }
 }
@@ -246,8 +250,8 @@ static void paint_art(void)
     art("RING", 178, 42, 36, 36); ring(18, 18, 15.5f, 3.2f, rgb(0xffffff));
     art("SOLID", 218, 38, 8, 8); rect(0, 0, 8, 8, rgb(0xffffff));
     art("PANEL", 228, 38, 24, 24); rrect(1, 1, 22, 22, 8, rgb(0xffffff), rgb(0xffffff));     /* nine-slice, 8 texel corners */
-    art("STARP", 218, 64, 14, 14); star(7, 7.6f, 6.6f, rgb(0xffffff));
-    art("HEX", 234, 64, 14, 14); rrect(1, 1, 12, 12, 2.4f, rgb(0xffffff), rgb(0xd8dcf5));
+    art("BOMB", 218, 62, 17, 16); disc(7.6f, 9.4f, 6.4f, rgb(0x1a1440)); line(10, 5, 13, 2.6f, 4, rgb(0x1a1440)); disc(7.6f, 9.4f, 4.9f, rgb(0xff4256)); disc(6, 7.6f, 1.5f, rgb(0xffb0b8)); line(10.6f, 5, 12.4f, 3.4f, 1.8f, rgb(0xe8d8b8)); star(13.4f, 3, 3.3f, rgb(0xffd23c));
+    art("BUBBLE", 236, 62, 17, 16); ring(7, 9, 5.4f, 3.6f, rgb(0x1a1440)); ring(13.4f, 3.8f, 1.8f, 3, rgb(0x1a1440)); disc(7, 9, 5.6f, rgb(0x8fe4ff)); disc(7.6f, 9.6f, 4.2f, rgb(0x54bdf0)); disc(5, 7, 1.4f, rgb(0xffffff)); disc(13.4f, 3.8f, 2.1f, rgb(0xb8f0ff));
     static void (*const F[])(float, col) = { ic_play, ic_pause, ic_check, ic_home, ic_again, ic_gear, ic_lock, ic_clock, ic_goal, ic_tilt, ic_hand };
     static const char *const N[] = { "PLAY", "PAUSE", "CHECK", "HOME", "AGAIN", "GEAR", "LOCK", "CLOCK", "GOAL", "TILT", "HAND" };
     int k = 0;
