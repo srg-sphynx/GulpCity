@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gulp City for iPod nano 7: install guide and free download</title>
+<meta name="description" content="How to put Gulp City on a 7th generation iPod nano: which models work, how to install it with NanoApps, and what to do if something goes wrong. Free and open source.">
+<meta property="og:title" content="Gulp City for iPod nano">
+<meta property="og:description" content="You are a hole. Swallow the city. A free, original 3D game for the 7th generation iPod nano.">
+<meta property="og:image" content="https://srg-sphynx.github.io/GulpCity/social.png">
+<meta property="og:url" content="https://srg-sphynx.github.io/GulpCity/ipod/">
+<link rel="canonical" href="https://srg-sphynx.github.io/GulpCity/ipod/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2a1b78">
+<link rel="icon" href="../icon.png">
+<link rel="stylesheet" href="../device.css">
+<link rel="stylesheet" href="page.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gulp City","item":"https://srg-sphynx.github.io/GulpCity/"},{"@type":"ListItem","position":2,"name":"iPod nano","item":"https://srg-sphynx.github.io/GulpCity/ipod/"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hero" id="top">
+  <canvas id="map" aria-hidden="true"></canvas>
+  <nav aria-label="Main">
+    <a class="brand" href="../"><img src="../icon.png" width="36" height="36" alt="">Gulp City</a>
+    <div class="links"><a href="../">iPhone and more</a><a href="../play/">Play</a><a href="#cities">Places</a><a href="#modes">Modes</a><a href="#check">Will it run?</a><a href="#install">Install</a><a href="#help">Help</a><a href="https://github.com/srg-sphynx/GulpCity">GitHub</a></div>
+  </nav>
+  <div class="stage">
+    <div class="pitch">
+      <img class="logo" src="../logo.png" width="1408" height="624" alt="Gulp City">
+      <h1>Gulp City for iPod nano</h1>
+      <p>You are a hole. Start with traffic cones and finish with the Kraken. An original 3D game for the 7th generation iPod nano, free and open source. No iPod? Play it right here.</p>
+      <div class="buttons">
+        <a class="btn go" id="play-link" href="../play/">Play in your browser</a>
+        <a class="btn" href="https://github.com/srg-sphynx/GulpCity/releases/download/v1.3.0/Gulp-City-v1.3.0.zip">Download for iPod</a>
+      </div>
+      <p class="small">The iPod version needs a nano 7 with NanoApps. <a href="#check">Check yours first</a>, then <a href="#install">install it</a>.</p>
+    </div>
+    <div class="player">
+      <div class="nano hero-nano" id="ipod"><video src="../gameplay.mp4" poster="../shots/e0_mark.png" autoplay muted loop playsinline aria-label="Gameplay in all nine places"></video><button class="tap" id="tap" type="button"><span>Play</span></button></div>
+      <p class="how" id="how" role="status"></p>
+    </div>
+  </div>
+  <button class="pause" id="pause" type="button" aria-pressed="false">Pause motion</button>
+</header>
+
+<main id="main">
+<section class="cities" id="cities" data-city="0">
+  <div class="wrap split">
+    <div>
+      <h2>Nine places on the menu</h2>
+      <div class="tabs" role="tablist" aria-label="Places">
+        <button role="tab" id="t0" aria-controls="city" aria-selected="true">Downtown</button>
+        <button role="tab" id="t1" aria-controls="city" aria-selected="false" tabindex="-1">Bonewood</button>
+        <button role="tab" id="t2" aria-controls="city" aria-selected="false" tabindex="-1">Sunny Bay</button>
+        <button role="tab" id="t3" aria-controls="city" aria-selected="false" tabindex="-1">Dino Valley</button>
+        <button role="tab" id="t4" aria-controls="city" aria-selected="false" tabindex="-1">Snowville</button>
+        <button role="tab" id="t5" aria-controls="city" aria-selected="false" tabindex="-1">Whirligig Park</button>
+        <button role="tab" id="t6" aria-controls="city" aria-selected="false" tabindex="-1">Neon Night</button>
+        <button role="tab" id="t7" aria-controls="city" aria-selected="false" tabindex="-1">Dusty Gulch</button>
+        <button role="tab" id="t8" aria-controls="city" aria-selected="false" tabindex="-1">Sugar Hills</button>
+      </div>
+      <div id="city" role="tabpanel" aria-labelledby="t0" aria-live="polite">
+        <p id="city-text">Parks, car parks and office blocks, and the Great Clock in the middle of them. A robot and a skeleton are out for a walk.</p>
+      </div>
+    </div>
+    <div class="pair"><div class="nano" id="n1"><img id="s1" src="../shots/g0_giant.png" width="480" height="864" alt="A giant walking through Downtown"></div><div class="nano" id="n2"><img id="s2" src="../shots/e0_mark.png" width="480" height="864" alt="The landmark of Downtown"></div></div>
+  </div>
+</section>
+
+<section id="modes" class="wrap">
+  <h2>Four ways to be hungry</h2>
+  <dl class="modes">
+    <div><dt>Journey</dt><dd>Nine places in a row, with three goals in each. Reach them in time and the next place opens.</dd></div>
+    <div><dt>Battle</dt><dd>Eight holes, two and a half minutes. The biggest one wins, and whoever is swallowed in the last 40 seconds stays out.</dd></div>
+    <div><dt>Ultimate</dt><dd>Grow until you can swallow the landmark. It takes the neighbourhood with it.</dd></div>
+    <div><dt>Black Hole</dt><dd>Start huge, pull everything in, and see how much of the place you can eat.</dd></div>
+  </dl>
+  <h3>And six twists, for a quick round</h3>
+  <dl class="modes twists">
+    <div><dt>Monster Night</dt><dd>Giants keep marching in. Every one you eat wins you time.</dd></div>
+    <div><dt>Gold Rush</dt><dd>Follow the trails of coins, and look for the chests.</dd></div>
+    <div><dt>Bomb Squad</dt><dd>Eat everything except the bombs.</dd></div>
+    <div><dt>Floaty</dt><dd>Things weigh next to nothing and drift your way.</dd></div>
+    <div><dt>Rush</dt><dd>25 seconds on the clock, and every bite wins you more.</dd></div>
+    <div><dt>Wish List</dt><dd>Find what the city asks for. An arrow shows the way.</dd></div>
+  </dl>
+  <p class="lead">Drag anywhere to move, or tilt the iPod instead. Things fall in when they fit, so eat small, grow, and come back for the building.</p>
+  <div class="twin">
+    <div><h3>Mind the giants</h3><p>Skeletons, dinosaurs, robots and a duck walk the streets. They kick cars aside, people run from them, and they turn round when you are big enough to eat them.</p></div>
+    <div><h3>Grab a power-up</h3><p>Magnet pulls small things in, Turbo speeds you up, Giant makes you bigger, and Freeze stops your rivals. Each one shows around your hole.</p></div>
+    <div><h3>Set it up your way</h3><p>Separate sensitivity for dragging and tilting, flipped tilt, camera distance, rival strength, and switches for power-ups, shake and names.</p></div>
+  </div>
+  <div class="row">
+    <figure><div class="nano purple"><img loading="lazy" src="../shots/skins.png" width="480" height="864" alt="The hole designs screen"></div><figcaption>24 hole designs to earn with coins</figcaption></figure>
+    <figure><div class="nano blue"><img loading="lazy" src="../shots/m_finale.png" width="480" height="864" alt="The Kraken goes down in Ultimate"></div><figcaption>Ultimate: down goes the Kraken</figcaption></figure>
+    <figure><div class="nano pink"><img loading="lazy" src="../shots/m_gold.png" width="480" height="864" alt="A Gold Rush round in Sugar Hills"></div><figcaption>Gold Rush, in Sugar Hills</figcaption></figure>
+  </div>
+  <p class="note">Every picture here was drawn by the game's own code at the nano's real 240 × 432 resolution, on a Mac. The iPods around them are a mockup.</p>
+</section>
+
+<section id="check" class="band">
+  <div class="wrap">
+    <h2>Will it run on yours?</h2>
+    <div class="scroll"><table>
+      <thead><tr><th scope="col">iPod</th><th scope="col">Works?</th><th scope="col">What to know</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">nano 7, 2012 model</th><td><b class="tag yes">Yes</b></td><td>Version 1.0 was played on a real one; 1.3 has passed every automatic test and still needs its first try. Came with software 1.0.x.</td></tr>
+        <tr><th scope="row">nano 7, 2015 model</th><td><b class="tag maybe">Untested</b></td><td>NanoApps runs the same system and app files on it, so it should work. Came with software 1.1.x.</td></tr>
+        <tr><th scope="row">nano 1 to 6</th><td><b class="tag no">No</b></td><td>Different hardware. NanoApps doesn't support them.</td></tr>
+        <tr><th scope="row">classic, shuffle, touch</th><td><b class="tag no">No</b></td><td>Not supported.</td></tr>
+      </tbody>
+    </table></div>
+    <p>The 7th generation is the tall nano with a 2.5-inch touch screen, a round Home button and a Lightning port. To see its software version, open Settings, then General, then About.</p>
+    <h3>You also need</h3>
+    <ul class="needs">
+      <li><b>NanoApps</b>, the homebrew system for the nano 7. It is based on Apple's 1.1.2 software. Gulp City was built against release da072f0 (19 December 2026).</li>
+      <li><b>A computer</b> that shows the iPod as a disk. A Mac or a Windows PC both work.</li>
+      <li><b>A Lightning cable</b> that carries data, and about 600 KB free.</li>
+    </ul>
+    <div class="alert"><h3>Have a 2015 model?</h3><p>Gulp City was made for the 2012 nano and has been played on a real one, but nobody has tried it on a 2015 one yet. If you do and it misbehaves, the iPod may restart. Deleting the app's folder removes it. <a href="https://github.com/srg-sphynx/GulpCity/issues/new/choose">Tell us how it goes.</a></p></div>
+  </div>
+</section>
+
+<section id="install" class="wrap">
+  <h2>Install it</h2>
+  <div class="paths">
+    <article>
+      <h3>You already have NanoApps</h3>
+      <ol>
+        <li><a href="https://github.com/srg-sphynx/GulpCity/releases/download/v1.3.0/Gulp-City-v1.3.0.zip">Download Gulp City</a> and unzip it.</li>
+        <li>Connect the iPod. It appears as a disk in Finder or File Explorer.</li>
+        <li>Copy the whole <code>Gulp City.nanoapp</code> folder into the iPod's <code>Apps</code> folder.</li>
+        <li>Eject the iPod and unplug it.</li>
+        <li>Find Gulp City on the Home Screen. If it isn't there, open Settings and go back Home, or restart the iPod.</li>
+      </ol>
+    </article>
+    <article>
+      <h3>Your iPod is still stock</h3>
+      <ol>
+        <li>Copy anything you care about off the iPod. Installing NanoApps replaces its system software, and that carries some risk.</li>
+        <li>Work out whether you have the 2012 or the 2015 model from the table above. The wrong file is not safe to use.</li>
+        <li>Follow the <a href="https://github.com/nfzerox/NanoApps#download-and-install-nanoapps">official NanoApps instructions</a> for that model.</li>
+        <li>Check that a NanoApps app opens. Then use the steps for Gulp City.</li>
+      </ol>
+    </article>
+  </div>
+  <p><b>Updating:</b> replace the <code>Gulp City.nanoapp</code> folder. <b>Removing:</b> delete it. Your progress lives separately in <code>Data/GulpCity</code>, so it survives both.</p>
+</section>
+
+<section id="help" class="wrap">
+  <h2>If something goes wrong</h2>
+  <details><summary>The icon doesn't appear</summary><p>Check that the folder sits directly inside <code>Apps</code> and is still called <code>Gulp City.nanoapp</code>, with three files in it. Then open Settings and go Home, or restart the iPod.</p></details>
+  <details><summary>The iPod restarts when I open it</summary><p>Please <a href="https://github.com/srg-sphynx/GulpCity/issues">open an issue</a>. Say which model you have, how far it got, and attach <code>Data/GulpCity/log.txt</code> if it exists. To remove the game, delete its folder from <code>Apps</code>.</p></details>
+  <details><summary>No added apps open any more</summary><p>In NanoApps release da072f0, leaving an app through Now Playing can stop other added apps from opening. Restarting the iPod clears it: hold Home and Sleep/Wake together until the screen goes dark.</p></details>
+  <details><summary>Tilting feels off-centre</summary><p>The game learns how you hold the iPod during the 3-2-1 countdown. Hold it the way you want to play until GO. Pausing and resuming sets it again. If it is too quick or too slow, change the tilt sensitivity in the settings. If tilting goes the wrong way up and down, you have version 1.0.0: <a href="https://github.com/srg-sphynx/GulpCity/releases/latest">get the newest one</a>.</p></details>
+  <details><summary>Do I lose my progress when I update?</summary><p>No. Version 1.3 reads the save of every version before it and keeps your coins, level, holes and goals. Classic records move to Battle, Solo and Relax records move to Black Hole. Moon Base is gone, and its records with it.</p></details>
+  <details><summary>Does the browser version save?</summary><p>Yes, in that browser only. It doesn't share progress with your iPod, and nothing is sent anywhere.</p></details>
+  <details><summary>There's no sound</summary><p>The game is silent on purpose, so it won't use your headphones.</p></details>
+  <details><summary>Is there an iPhone version?</summary><p>It is being tested on real iPhones and is not on the App Store yet. <a href="../">Steer it live on the front page</a> and see <a href="../#next">what comes next</a>.</p></details>
+</section>
+
+<section class="band dev">
+  <div class="wrap">
+    <h2>Under the street</h2>
+    <p class="lead">The game is plain C with no operating system calls and no memory allocation. It hands back a list of triangles, and a thin layer draws them.</p>
+    <dl class="facts"><div><dt>Triangles a frame, at most</dt><dd>1,250</dd></div><div><dt>App size</dt><dd>470 KB</dd></div><div><dt>3D models</dt><dd>114</dd></div><div><dt>Test frames a run</dt><dd>400,000+</dd></div></dl>
+    <p>The same C code runs on the iPod and, compiled to WebAssembly, on this page. The nano's graphics chip restarts the iPod if a frame asks too much of it, so the renderer refuses to send one that does. <a href="https://github.com/srg-sphynx/GulpCity#build-it-yourself">Build it yourself</a> or <a href="https://github.com/srg-sphynx/GulpCity/blob/main/CONTRIBUTING.md">help out</a>.</p>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  <p>Gulp City is an independent, original game under the MIT licence. It runs on <a href="https://github.com/nfzerox/NanoApps">NanoApps</a> by nfzerox and contributors.</p>
+  <p><a href="../">Gulp City home</a></p>
+  <p>Not affiliated with or endorsed by Apple. iPod, iPod nano, iPhone and Lightning are trademarks of Apple Inc.</p>
+</footer>
+<div class="hud" aria-hidden="true"><span id="size">SIZE 1</span><i><b id="fill"></b></i><span id="score">0</span></div>
+<script type="module" src="page.js"></script>
+</body>
+</html>

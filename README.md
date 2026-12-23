@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/logo.png" width="440" alt="Gulp City"></p>
 
 <p align="center"><b>You are a hole. Eat the city.</b><br>
-An original 3D game for the 7th generation iPod nano, running on <a href="https://github.com/nfzerox/NanoApps">NanoApps</a>.</p>
+An original 3D game for the 7th generation iPod nano, running on <a href="https://github.com/nfzerox/NanoApps">NanoApps</a>. An iPhone version is <a href="https://srg-sphynx.github.io/GulpCity/#next">on its way</a>.</p>
 
 <p align="center">
 <a href="https://github.com/srg-sphynx/GulpCity/actions/workflows/ci.yml"><img src="https://github.com/srg-sphynx/GulpCity/actions/workflows/ci.yml/badge.svg" alt="Test status"></a>
@@ -107,6 +107,10 @@ app/web/build.sh && node app/host/web_test.mjs
 
 Apple's clang and most Linux ones can do this. To try the page, run `python3 -m http.server` in `docs` and open the address it prints.
 
+### The website
+
+`python3 app/web/site.py` writes the front page from its lists of places, modes, questions and next steps, so all of it is plain text that search engines can read. `node app/web/font.mjs docs/site/gulp.woff2` turns the game's own letters into the web font. The live city on that page is the iPhone game's engine ([`docs/city`](docs/city)); its source isn't in this repository yet.
+
 ### How it's put together
 
 | Folder | What's in it |
@@ -116,7 +120,7 @@ Apple's clang and most Linux ones can do this. To try the page, run `python3 -m 
 | [`app/web`](app/web) | The browser layer: the same core as WebAssembly, drawn with WebGL by [`docs/game/game.js`](docs/game/game.js) |
 | [`app/art`](app/art) | Code that paints every texture and letter and builds the models |
 | [`app/host`](app/host) | Tests, a software renderer and the emulated launch |
-| [`docs`](docs) | The website |
+| [`docs`](docs) | The website: the front page, the [iPod guide](docs/ipod) and the [player](docs/play) |
 | [`media`](media) | Scripts for the screenshots, video and release zip |
 
 Two things about the nano shaped the code:
@@ -124,7 +128,7 @@ Two things about the nano shaped the code:
 - **Its graphics chip restarts the iPod if a frame asks too much of it.** [`core/r.h`](app/core/r.h) keeps every frame to 1,250 triangles and drops slivers, and the tests check every frame.
 - **Its launcher starts apps in Thumb mode.** The game is ARM code for floating-point speed, so the entry point is built separately, and the build stops if it ever isn't Thumb.
 
-The core is kept separate so the game can move elsewhere: the browser version is the first example, and an iPhone app could follow. See [`app/README.md`](app/README.md).
+The core is kept separate so the game can move elsewhere: the browser version was the first example, and an iPhone game with a new engine is being tested now. See [`app/README.md`](app/README.md).
 
 ## Contributing
 

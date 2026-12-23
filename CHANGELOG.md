@@ -1,5 +1,10 @@
 # Changelog
 
+## Website (23 December 2026)
+
+- A new front page for both games: a live city to steer, sixteen iPhone places to try, what comes next, and a tool to design a place and send it in
+- The iPod guide moved to [its own page](https://srg-sphynx.github.io/GulpCity/ipod/); old links still lead there
+
 ## 1.3.0 (23 December 2026)
 
 New

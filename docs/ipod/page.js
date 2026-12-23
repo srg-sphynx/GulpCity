@@ -1,5 +1,5 @@
 // The hero map: steer the hole with the pointer and it eats whatever fits, as in the game.
-import { start as play } from './game/game.js';
+import { start as play } from '../game/game.js';
 (() => {
   const $ = id => document.getElementById(id), cv = $('map'), c = cv.getContext('2d'), hero = cv.parentElement, video = document.querySelector('.hero video'); let game = null;
   const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -78,7 +78,7 @@ import { start as play } from './game/game.js';
     if (!roomy.matches) { if (e.currentTarget.id === 'tap') location.href = 'play/'; return; }
     e.preventDefault(); if (game) { document.querySelector('#ipod canvas').focus(); return; } game = true; $('tap').remove(); $('how').textContent = 'Loading the city…';
     const c = document.createElement('canvas'); c.tabIndex = 0; c.setAttribute('role', 'application'); c.setAttribute('aria-label', 'Gulp City. Press Play with the mouse, then steer with the arrow keys or by dragging. P pauses.'); $('ipod').append(c);
-    try { game = await play(c); video.pause(); video.hidden = true; document.body.classList.add('playing'); $('pause').hidden = true; $('how').innerHTML = 'Drag, or use the arrow keys. P pauses. <a href="play/">Bigger screen</a>'; new IntersectionObserver(([x]) => { if (!x.isIntersecting) game.pause(); }).observe(c); }
+    try { game = await play(c); video.pause(); video.hidden = true; document.body.classList.add('playing'); $('pause').hidden = true; $('how').innerHTML = 'Drag, or use the arrow keys. P pauses. <a href="../play/">Bigger screen</a>'; new IntersectionObserver(([x]) => { if (!x.isIntersecting) game.pause(); }).observe(c); }
     catch (x) { c.remove(); game = null; $('how').textContent = x.message || 'The game could not start.'; if (!paused) start(); }
   }
   $('tap').addEventListener('click', begin); $('play-link').addEventListener('click', begin);
@@ -89,7 +89,7 @@ import { start as play } from './game/game.js';
   function city(i, focus) {
     tabs.forEach((t, k) => { t.setAttribute('aria-selected', k === i); t.tabIndex = k === i ? 0 : -1; }); if (focus) tabs[i].focus();
     document.querySelector('.cities').dataset.city = CITY[i][4]; $('city').setAttribute('aria-labelledby', 't' + i); $('city-text').textContent = CITY[i][1];
-    $('s1').src = `shots/g${CITY[i][4]}_giant.png`; $('s2').src = `shots/e${CITY[i][4]}_mark.png`; $('s1').alt = 'A giant walking through ' + CITY[i][0]; $('s2').alt = 'The landmark of ' + CITY[i][0]; $('n1').className = 'nano ' + CITY[i][2]; $('n2').className = 'nano ' + CITY[i][3];
+    $('s1').src = `../shots/g${CITY[i][4]}_giant.png`; $('s2').src = `../shots/e${CITY[i][4]}_mark.png`; $('s1').alt = 'A giant walking through ' + CITY[i][0]; $('s2').alt = 'The landmark of ' + CITY[i][0]; $('n1').className = 'nano ' + CITY[i][2]; $('n2').className = 'nano ' + CITY[i][3];
   }
   tabs.forEach((t, i) => { t.addEventListener('click', () => city(i)); t.addEventListener('keydown', e => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: CITY.length - 1, ArrowLeft: CITY.length - 1 }[e.key]; if (d) { e.preventDefault(); city((i + d) % CITY.length, true); } }); }); city(0);
 })();
